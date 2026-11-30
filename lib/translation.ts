@@ -142,8 +142,10 @@ export function translate<T extends string>(
  *
  * If no translation is available for the given texts, the singular text is
  * used for `number === 1` and the plural text otherwise.
- * If a translation is available but provides less plural forms than the
- * current language uses, the last available form is used.
+ * The same applies when a translation is registered but the plural form the
+ * current language asks for is missing or empty, e.g. for a fallback bundle
+ * with less plural forms: the original texts are used, never another form
+ * of the translation.
  *
  * @param app - The id of the app for which to translate the string
  * @param textSingular - The string to translate for exactly one object

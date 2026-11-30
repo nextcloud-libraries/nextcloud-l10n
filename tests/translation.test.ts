@@ -352,12 +352,14 @@ describe('translatePlural with less plural forms than the language has', () => {
 		globalThis._oc_l10n_registry_plural_functions = {}
 	})
 
-	it('uses the last available form for Latvian (3 forms) with an untranslated app', () => {
+	it('falls back to the original strings for Latvian (3 forms) when the plural form is missing', () => {
 		setLanguage('lv')
 		// A fallback bundle of a language with only two plural forms is registered,
-		// like the server does when the app has no translations for the user language
+		// like the server does when the app has no translations for the user language.
+		// Its texts differ from the originals, so the fallback to the originals is
+		// told apart from using the last available form
 		register('files', {
-			'_%n file_::_%n files_': ['%n file', '%n files'],
+			'_%n file_::_%n files_': ['%n Datei', '%n Dateien'],
 		})
 		// Latvian uses a third form for numbers like 5 and 25,
 		// which is not available in the registered translations
@@ -367,10 +369,10 @@ describe('translatePlural with less plural forms than the language has', () => {
 		expect(translatePlural('files', '%n file', '%n files', 25)).toBe('25 files')
 	})
 
-	it('uses the last available form for Arabic (6 forms) with an untranslated app', () => {
+	it('falls back to the original strings for Arabic (6 forms) when the plural form is missing', () => {
 		setLanguage('ar')
 		register('files', {
-			'_%n file_::_%n files_': ['%n file', '%n files'],
+			'_%n file_::_%n files_': ['%n Datei', '%n Dateien'],
 		})
 		// Arabic uses the 4th form for 5 and the 6th form for 100,
 		// neither is available in the registered translations
@@ -380,13 +382,13 @@ describe('translatePlural with less plural forms than the language has', () => {
 		expect(translatePlural('files', '%n file', '%n files', 100)).toBe('100 files')
 	})
 
-	it('uses the last available form for Slovenian (4 forms) with an untranslated app', () => {
+	it('falls back to the original strings for Slovenian (4 forms) when the plural form is missing', () => {
 		setLanguage('sl')
 		register('files', {
-			'_%n file_::_%n files_': ['%n file', '%n files'],
+			'_%n file_::_%n files_': ['%n Datei', '%n Dateien'],
 		})
 		// Slovenian uses the 3rd form for 3 and 4 and the 4th (last) form for 5,
-		// neither is available in the registered translations
+		// none of which is available in the registered translations
 		expect(getPlural(3, 'sl')).toBe(2)
 		expect(getPlural(5, 'sl')).toBe(3)
 		expect(translatePlural('files', '%n file', '%n files', 3)).toBe('3 files')
