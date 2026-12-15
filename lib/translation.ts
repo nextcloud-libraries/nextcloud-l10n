@@ -140,6 +140,10 @@ export function translate<T extends string>(
 /**
  * Translate a string containing an object which possibly requires a plural form
  *
+ * The plural form is selected by the plural rule of the current language.
+ * If no translation is available, or the selected plural form is missing or
+ * empty, the singular text is used for `number === 1` and the plural text otherwise.
+ *
  * @param app - The id of the app for which to translate the string
  * @param textSingular - The string to translate for exactly one object
  * @param textPlural - The string to translate for n objects
@@ -162,8 +166,14 @@ export function translatePlural<T extends string, K extends string>(
 	if (typeof value !== 'undefined') {
 		const translation = value
 		if (Array.isArray(translation)) {
+			// The app translations can be in another language than the current one
+			// (if the app is not translated into it) with fewer plural forms.
+			// gettext leaves untranslated plural forms as empty strings.
 			const plural = bundle.pluralFunction(number)
-			return translate(app, translation[plural], vars, number, options)
+			const form = translation[plural]
+			if (form) {
+				return translate(app, form, vars, number, options)
+			}
 		}
 	}
 
