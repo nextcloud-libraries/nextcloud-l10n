@@ -12,7 +12,7 @@
   "homepage": "https://github.com/nextcloud-libraries/nextcloud-l10n#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/nextcloud-libraries/nextcloud-l10n"
+    "url": "git+https://github.com/nextcloud-libraries/nextcloud-l10n.git"
   },
   "license": "GPL-3.0-or-later",
   "author": "Nextcloud GmbH and Nextcloud contributors",
