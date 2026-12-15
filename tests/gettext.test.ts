@@ -235,4 +235,14 @@ msgstr "def"
 
 		expect(gt.gettext('abc')).toBe('def')
 	})
+
+	it('can disable escaping for a single placeholder', () => {
+		const gt = getGettextBuilder()
+			.setLanguage('en')
+			.build()
+		const name = { value: 'Tom & Jerry', escape: false }
+
+		expect(gt.gettext('Copy to {name}', { name })).toBe('Copy to Tom & Jerry')
+		expect(gt.ngettext('%n file in {name}', '%n files in {name}', 2, { name })).toBe('2 files in Tom & Jerry')
+	})
 })

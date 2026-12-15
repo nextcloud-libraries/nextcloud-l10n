@@ -43,7 +43,9 @@ type ExtractedVariables<T extends string> = T extends `${string}{${infer Variabl
 	? Variable | ExtractedVariables<Rest>
 	: never
 
-type TranslationVariables<K extends string> = Record<ExtractedVariables<K>, string | number | TranslationVariableReplacementObject<string | number>>
+export type TranslationVariable = string | number | TranslationVariableReplacementObject<string | number>
+
+type TranslationVariables<K extends string> = Record<ExtractedVariables<K>, TranslationVariable>
 
 export function translate<T extends string>(app: string, text: T, placeholders?: TranslationVariables<T>, options?: TranslationOptions): string
 export function translate<T extends string>(app: string, text: T, number?: number, options?: TranslationOptions): string
