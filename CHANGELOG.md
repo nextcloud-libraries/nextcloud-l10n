@@ -6,6 +6,28 @@
 
 All notable changes to this project will be documented in this file.
 
+## 3.5.0 - 2026-12-15
+### ℹ️ Notes
+* The package is now marked as side effect free (`"sideEffects": false`), so bundlers can tree-shake unused parts.
+  The state is initialized lazily on first use instead of on import.
+* The bundled type declarations are now shipped as `.d.mts` files.
+* `@nextcloud/capabilities` is now a dependency, it is used to read the user's timezone.
+
+### 🚀 Enhancements
+* feat(locale): add `setTimezone` and `getTimezone` functions [\#992](https://github.com/nextcloud-libraries/nextcloud-l10n/pull/992) \([Sector6759](https://github.com/Sector6759)\)
+
+### 🐛 Fixed bugs
+* fix: make lib side effects free [\#996](https://github.com/nextcloud-libraries/nextcloud-l10n/pull/996) \([ShGKme](https://github.com/ShGKme)\)
+* fix: show year for dates outside the current calendar year [\#1143](https://github.com/nextcloud-libraries/nextcloud-l10n/pull/1143) \([benjaminfrueh](https://github.com/benjaminfrueh)\)
+* fix(translations): never select an unavailable plural form [\#1180](https://github.com/nextcloud-libraries/nextcloud-l10n/pull/1180) \([WSHAPER](https://github.com/WSHAPER)\)
+
+### Other changes
+* Updated dependencies
+* chore: add typescript check script and CI workflow [\#997](https://github.com/nextcloud-libraries/nextcloud-l10n/pull/997) \([ShGKme](https://github.com/ShGKme)\)
+* build(deps-dev): bump to ESLint v10 and properly declare optional globals [\#1074](https://github.com/nextcloud-libraries/nextcloud-l10n/pull/1074) \([ShGKme](https://github.com/ShGKme)\)
+* build: migrate to Vite 8 and `@nextcloud/vite-config` v3 [\#1145](https://github.com/nextcloud-libraries/nextcloud-l10n/pull/1145) \([susnux](https://github.com/susnux)\)
+* ci: update workflow templates from organization template repository
+
 ## 3.4.1 - 2025-11-06
 ### 🐛 Fixed bugs
 * Fix array order inconsistencies for weekdays when using timezone with negative offset [\#958](https://github.com/nextcloud-libraries/nextcloud-l10n/pull/958) \([Sector6759](https://github.com/Sector6759)\)
