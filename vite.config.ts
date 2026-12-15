@@ -17,6 +17,13 @@ export default createLibConfig(
 			rollupTypes: true,
 		},
 		config: defineConfig({
+			plugins: [
+				{
+					// keep one output module per source module so bundlers can drop e.g. DOMPurify if only locale helpers are used
+					name: 'preserve-modules',
+					outputOptions: (output) => ({ ...output, preserveModules: true, preserveModulesRoot: 'lib' }),
+				},
+			],
 			test: {
 				environment: 'jsdom',
 				environmentOptions: {
