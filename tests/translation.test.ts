@@ -346,7 +346,7 @@ describe('getPlural', () => {
 	})
 })
 
-describe('translatePlural with less plural forms than the language has', () => {
+describe('translatePlural with missing plural forms', () => {
 	beforeEach(() => {
 		globalThis._oc_l10n_registry_translations = {}
 		globalThis._oc_l10n_registry_plural_functions = {}
@@ -354,8 +354,8 @@ describe('translatePlural with less plural forms than the language has', () => {
 
 	it('falls back to the original strings for Latvian (3 forms) when the plural form is missing', () => {
 		setLanguage('lv')
-		// A fallback bundle of a language with only two plural forms is registered,
-		// like the server does when the app has no translations for the user language.
+		// The app is not translated into the user language, so the server serves
+		// the app translations of another language with only two plural forms.
 		// Its texts differ from the originals, so the fallback to the originals is
 		// told apart from using the last available form
 		register('files', {
