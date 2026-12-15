@@ -1,15 +1,16 @@
 {
 	"$schema": "https://json.schemastore.org/tsconfig",
-	"include": ["lib/", "*.ts"],
+	"include": ["lib/"],
 	"compilerOptions": {
+		"rootDir": "lib",
 		"target": "ESNext",
 		"module": "ESNext",
 		"moduleResolution": "Bundler",
 		"outDir": "./dist",
 		"allowImportingTsExtensions": true,
 		"allowSyntheticDefaultImports": true,
+		"rewriteRelativeImportExtensions": true,
 		"declaration": true,
-		"emitDeclarationOnly": true,
 		"strict": true,
 		"types": [
 			"vitest"
