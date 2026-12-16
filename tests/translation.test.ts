@@ -334,6 +334,26 @@ describe('getPlural', () => {
 		expect(getPlural(0)).toBe(2)
 	})
 
+	it('can handle language designators in POSIX notation', () => {
+		expect(getPlural(1, 'de_DE')).toBe(0)
+		expect(getPlural(5, 'de_DE')).toBe(1)
+		// ensure it behaves the same as the canonical notation
+		expect(getPlural(0, 'pt_BR')).toBe(getPlural(0, 'pt-BR'))
+		expect(getPlural(2, 'pt_BR')).toBe(getPlural(2, 'pt-BR'))
+		expect(getPlural(2, 'pt_BR')).not.toBe(0)
+	})
+
+	it('can handle language designators with a modifier', () => {
+		expect(getPlural(1, 'sr@latin')).toBe(0)
+		expect(getPlural(2, 'sr@latin')).toBe(1)
+		expect(getPlural(5, 'sr@latin')).toBe(2)
+	})
+
+	it('can handle language designators with script and region', () => {
+		expect(getPlural(1, 'sr-Latn-RS')).toBe(0)
+		expect(getPlural(5, 'sr-Latn-RS')).toBe(2)
+	})
+
 	it('has a fallback', () => {
 		setLanguage('xxx')
 		expect(getPlural(0)).toBe<number>(0)

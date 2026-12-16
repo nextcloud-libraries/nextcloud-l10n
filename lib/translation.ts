@@ -267,14 +267,16 @@ export function unregister(appName: string) {
  * @return 0 for the singular form(, 1 for the first plural form, ...)
  */
 export function getPlural(number: number, language = getLanguage()) {
+	// Also support the POSIX notation like `de_DE` which is used by gettext
+	language = language.replaceAll('_', '-')
+
 	if (language === 'pt-BR') {
 		// temporary set a locale for brazilian
 		language = 'xbr'
 	}
 
-	if (language.length > 3) {
-		language = language.substring(0, language.lastIndexOf('-'))
-	}
+	// Only the language is relevant, so strip the region, script or modifier - like for `de-DE` or `sr@latin`
+	language = language.split(/[-@]/, 1)[0]!
 
 	/*
 	 * The plural rules are derived from code of the Zend Framework (2010-09-25),
