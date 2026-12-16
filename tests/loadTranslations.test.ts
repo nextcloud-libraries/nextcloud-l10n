@@ -21,6 +21,12 @@ const requestHandlers = [
 			'Hello world!': 'Hallo Welt!',
 		},
 	})),
+	http.get('http://localhost/regional/l10n/de_DE.json', () => HttpResponse.json({
+		translations: {
+			'Hello world!': 'Hallo Welt!',
+		},
+		pluralForm: 'nplurals=2; plural=(n != 1);',
+	})),
 	// Response with empty body
 	http.get('http://localhost/empty/l10n/de.json', () => HttpResponse.json()),
 	// Response contains JSON but no translations
@@ -96,6 +102,78 @@ describe('loadTranslations', () => {
 		expect(callback).toBeCalledTimes(1)
 		// New translations work
 		expect(translate('myapp', 'Hello world!')).toBe('Hallo Welt!')
+	})
+
+	it('loads the bundle of languages with a region', async () => {
+		// this is how Nextcloud sets the language on the document, but the file is called `de_DE.json`
+		setLanguage('de-DE')
+		try {
+			await loadTranslations('regional')
+			expect(translate('regional', 'Hello world!')).toBe('Hallo Welt!')
+		} finally {
+			unregister('regional')
+		}
+	})
+
+	it('resolves with the registered bundle', async () => {
+		try {
+			const callback = vi.fn()
+			const bundle = await loadTranslations('myapp', callback)
+			expect(bundle.translations).toEqual({ 'Hello world!': 'Hallo Welt!' })
+			expect(bundle.pluralFunction).toBeTypeOf('function')
+			expect(callback).toBeCalledWith(bundle)
+			// same result if already loaded
+			expect(await loadTranslations('myapp')).toEqual(bundle)
+		} finally {
+			unregister('myapp')
+		}
+	})
+
+	it('only requests the bundle once if loaded in parallel', async () => {
+		const handler = vi.fn(() => HttpResponse.json({ translations: { Bye: 'Tschüss' } }))
+		server.use(http.get('http://localhost/parallel/l10n/de.json', handler))
+
+		try {
+			const bundles = await Promise.all([loadTranslations('parallel'), loadTranslations('parallel')])
+			expect(handler).toBeCalledTimes(1)
+			expect(bundles[0].translations).toEqual({ Bye: 'Tschüss' })
+			expect(bundles[1].translations).toEqual({ Bye: 'Tschüss' })
+		} finally {
+			unregister('parallel')
+		}
+	})
+
+	it('can retry after a failed request', async () => {
+		server.use(
+			http.get('http://localhost/retry/l10n/de.json', () => HttpResponse.json({}, { status: 500 }), { once: true }),
+			http.get('http://localhost/retry/l10n/de.json', () => HttpResponse.json({ translations: { Bye: 'Tschüss' } })),
+		)
+
+		try {
+			await expect(() => loadTranslations('retry')).rejects.toThrow()
+			await loadTranslations('retry')
+			expect(translate('retry', 'Bye')).toBe('Tschüss')
+		} finally {
+			unregister('retry')
+		}
+	})
+
+	it('does not swallow errors of the callback', async () => {
+		try {
+			await expect(() => loadTranslations('myapp', () => {
+				throw new Error('Callback error')
+			})).rejects.toThrow('Callback error')
+			// but the translations are registered
+			expect(translate('myapp', 'Hello world!')).toBe('Hallo Welt!')
+		} finally {
+			unregister('myapp')
+		}
+	})
+
+	it('does reject with the status code if there is no status text', async () => {
+		// e.g. HTTP/2 does not have a status text
+		vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response('', { status: 404, statusText: '' }))
+		await expect(() => loadTranslations('no-status-text')).rejects.toThrow('HTTP error 404')
 	})
 
 	it('does reject on network error', async () => {
