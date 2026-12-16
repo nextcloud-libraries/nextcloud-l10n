@@ -273,8 +273,8 @@ describe('getPlural', () => {
 		globalThis._oc_l10n_registry_plural_functions = {}
 	})
 
-	it('handles single form language like Azerbaijani', () => {
-		setLanguage('az')
+	it('handles single form language like Japanese', () => {
+		setLanguage('ja')
 		expect(getPlural(0)).toBe(0)
 		expect(getPlural(1)).toBe(0)
 		expect(getPlural(2)).toBe(0)
@@ -294,38 +294,99 @@ describe('getPlural', () => {
 		expect(getPlural(2)).toBe(1)
 	})
 
+	it.each(['ast', 'az', 'hy', 'ka', 'sc', 'ug'])('uses the plural form for %s', (language) => {
+		expect(getPlural(0, language)).toBe(1)
+		expect(getPlural(1, language)).toBe(0)
+		expect(getPlural(2, language)).toBe(1)
+	})
+
+	it.each(['fa', 'tr', 'oc'])('uses the singular form for zero and one for %s', (language) => {
+		expect(getPlural(0, language)).toBe(0)
+		expect(getPlural(1, language)).toBe(0)
+		expect(getPlural(2, language)).toBe(1)
+	})
+
 	it('can handle Czech and Slovak', () => {
-		// Three forms, special cases for 1 and 2, 3, 4
+		// Four forms: one, few (2, 3, 4), many (only fractions) and other
 		setLanguage('cs')
-		expect(getPlural(0)).toBe(2)
+		expect(getPlural(0)).toBe(3)
 		expect(getPlural(1)).toBe(0)
 		expect(getPlural(2)).toBe(1)
 		expect(getPlural(3)).toBe(1)
 		expect(getPlural(4)).toBe(1)
-		expect(getPlural(5)).toBe(2)
+		expect(getPlural(5)).toBe(3)
+		expect(getPlural(1.5)).toBe(2)
+		expect(getPlural(5, 'sk')).toBe(3)
 	})
 
 	it('can handle Gaeilge (Irish)', () => {
-		// Three forms, special cases for one and two
+		// Five forms: one, two, few (3 - 6), many (7 - 10) and other
 		setLanguage('ga')
 		expect(getPlural(0)).toBe(2)
 		expect(getPlural(1)).toBe(0)
 		expect(getPlural(2)).toBe(1)
 		expect(getPlural(3)).toBe(2)
+		expect(getPlural(7)).toBe(3)
+		expect(getPlural(11)).toBe(4)
 	})
 
-	// special because brazillian Portuguese use sigular for 0 and 1 wheras Portuguese use plural for 0
-	it('can handle brazillian Portuguese', () => {
-		// check Portuguese
-		setLanguage('pt')
-		expect(getPlural(0)).toBe(1)
-		expect(getPlural(1)).toBe(0)
-		expect(getPlural(2)).toBe(1)
-		// check brazillian Portuguese
-		setLanguage('pt-BR')
+	// Three forms: one, many (only for millions) and other
+	it.each(['fr', 'pt', 'pt-BR', 'pt-PT'])('can handle romance languages with singular zero like %s', (language) => {
+		setLanguage(language)
 		expect(getPlural(0)).toBe(0)
 		expect(getPlural(1)).toBe(0)
-		expect(getPlural(2)).toBe(1) // ensure no fallback to `default`
+		expect(getPlural(2)).toBe(2)
+		expect(getPlural(1000000)).toBe(1)
+	})
+
+	it.each(['es', 'es-MX', 'it'])('can handle romance languages with plural zero like %s', (language) => {
+		setLanguage(language)
+		expect(getPlural(0)).toBe(2)
+		expect(getPlural(1)).toBe(0)
+		expect(getPlural(2)).toBe(2)
+		expect(getPlural(1000000)).toBe(1)
+	})
+
+	it('can handle Lithuanian', () => {
+		expect(getPlural(0, 'lt-LT')).toBe(3)
+		expect(getPlural(1, 'lt-LT')).toBe(0)
+		expect(getPlural(2, 'lt-LT')).toBe(1)
+		expect(getPlural(11, 'lt-LT')).toBe(3)
+		expect(getPlural(21, 'lt-LT')).toBe(0)
+	})
+
+	it('can handle Latvian', () => {
+		expect(getPlural(0, 'lv')).toBe(2)
+		expect(getPlural(1, 'lv')).toBe(0)
+		expect(getPlural(5, 'lv')).toBe(1)
+		expect(getPlural(11, 'lv')).toBe(1)
+		expect(getPlural(21, 'lv')).toBe(0)
+	})
+
+	it('can handle Macedonian', () => {
+		expect(getPlural(1, 'mk')).toBe(0)
+		expect(getPlural(11, 'mk')).toBe(1)
+		expect(getPlural(21, 'mk')).toBe(0)
+	})
+
+	it('can handle Icelandic', () => {
+		expect(getPlural(1, 'is')).toBe(0)
+		expect(getPlural(11, 'is')).toBe(1)
+		expect(getPlural(21, 'is')).toBe(0)
+	})
+
+	it('can handle Hebrew', () => {
+		expect(getPlural(1, 'he')).toBe(0)
+		expect(getPlural(2, 'he')).toBe(1)
+		expect(getPlural(3, 'he')).toBe(2)
+	})
+
+	it('can handle Welsh', () => {
+		expect(getPlural(1, 'cy-GB')).toBe(0)
+		expect(getPlural(2, 'cy-GB')).toBe(1)
+		expect(getPlural(3, 'cy-GB')).toBe(2)
+		expect(getPlural(8, 'cy-GB')).toBe(3)
+		expect(getPlural(11, 'cy-GB')).toBe(3)
 	})
 
 	it('can handle language designators with regions', () => {
@@ -341,7 +402,7 @@ describe('getPlural', () => {
 	})
 
 	it('supports manual language option', () => {
-		expect(getPlural(2, 'az')).toBe<number>(0)
+		expect(getPlural(2, 'ja')).toBe<number>(0)
 		expect(getPlural(2, 'am')).toBe<number>(1)
 	})
 })
@@ -361,12 +422,10 @@ describe('translatePlural with missing plural forms', () => {
 		register('files', {
 			'_%n file_::_%n files_': ['%n Datei', '%n Dateien'],
 		})
-		// Latvian uses a third form for numbers like 5 and 25,
+		// Latvian uses a third form for zero,
 		// which is not available in the registered translations
-		expect(getPlural(5, 'lv')).toBe(2)
-		expect(getPlural(25, 'lv')).toBe(2)
-		expect(translatePlural('files', '%n file', '%n files', 5)).toBe('5 files')
-		expect(translatePlural('files', '%n file', '%n files', 25)).toBe('25 files')
+		expect(getPlural(0, 'lv')).toBe(2)
+		expect(translatePlural('files', '%n file', '%n files', 0)).toBe('0 files')
 	})
 
 	it('falls back to the original strings for Arabic (6 forms) when the plural form is missing', () => {
@@ -400,12 +459,12 @@ describe('translatePlural with missing plural forms', () => {
 		register('files', {
 			'_%n file_::_%n files_': ['%n form-zero', '%n form-one', '%n form-two'],
 		})
-		expect(getPlural(0, 'lv')).toBe(0)
-		expect(getPlural(1, 'lv')).toBe(1)
-		expect(getPlural(5, 'lv')).toBe(2)
-		expect(translatePlural('files', '%n file', '%n files', 0)).toBe('0 form-zero')
-		expect(translatePlural('files', '%n file', '%n files', 1)).toBe('1 form-one')
-		expect(translatePlural('files', '%n file', '%n files', 5)).toBe('5 form-two')
+		expect(getPlural(1, 'lv')).toBe(0)
+		expect(getPlural(5, 'lv')).toBe(1)
+		expect(getPlural(0, 'lv')).toBe(2)
+		expect(translatePlural('files', '%n file', '%n files', 1)).toBe('1 form-zero')
+		expect(translatePlural('files', '%n file', '%n files', 5)).toBe('5 form-one')
+		expect(translatePlural('files', '%n file', '%n files', 0)).toBe('0 form-two')
 	})
 
 	it('falls back to the original strings for a single registered form', () => {
@@ -414,7 +473,7 @@ describe('translatePlural with missing plural forms', () => {
 			'_%n file_::_%n files_': ['%n single form'],
 		})
 		// The single form is used for the index it covers
-		expect(translatePlural('files', '%n file', '%n files', 0)).toBe('0 single form')
+		expect(translatePlural('files', '%n file', '%n files', 1)).toBe('1 single form')
 		// For indices it does not cover, the English default applies
 		expect(translatePlural('files', '%n file', '%n files', 5)).toBe('5 files')
 	})
@@ -435,11 +494,11 @@ describe('translatePlural with missing plural forms', () => {
 		register('files', {
 			'_%n file_::_%n files_': ['%n form-zero', '', '%n form-two'],
 		})
-		expect(getPlural(1, 'lv')).toBe(1)
-		expect(translatePlural('files', '%n file', '%n files', 1)).toBe('1 file')
+		expect(getPlural(5, 'lv')).toBe(1)
+		expect(translatePlural('files', '%n file', '%n files', 5)).toBe('5 files')
 		// The non-empty forms are still used for their indices
-		expect(translatePlural('files', '%n file', '%n files', 0)).toBe('0 form-zero')
-		expect(translatePlural('files', '%n file', '%n files', 5)).toBe('5 form-two')
+		expect(translatePlural('files', '%n file', '%n files', 1)).toBe('1 form-zero')
+		expect(translatePlural('files', '%n file', '%n files', 0)).toBe('0 form-two')
 	})
 
 	it('falls back to the original strings if the last form is empty', () => {
@@ -447,7 +506,7 @@ describe('translatePlural with missing plural forms', () => {
 		register('files', {
 			'_%n file_::_%n files_': ['%n datne', '%n datnes', ''],
 		})
-		expect(getPlural(5, 'lv')).toBe(2)
-		expect(translatePlural('files', '%n file', '%n files', 5)).toBe('5 files')
+		expect(getPlural(0, 'lv')).toBe(2)
+		expect(translatePlural('files', '%n file', '%n files', 0)).toBe('0 files')
 	})
 })
