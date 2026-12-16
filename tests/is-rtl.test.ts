@@ -35,6 +35,14 @@ describe('isRTL', () => {
 		expect(isRTL()).toBe(true)
 	})
 
+	it.each(['ar-SA', 'he-IL', 'fa-IR', 'ur-PK', 'ar_EG'])('handles the regional variant %s of right-to-left languages', (language) => {
+		expect(isRTL(language)).toBe(true)
+	})
+
+	it.each(['de-DE', 'en-GB', 'pt-BR', 'zh-CN'])('handles the regional variant %s of left-to-right languages', (language) => {
+		expect(isRTL(language)).toBe(false)
+	})
+
 	it('handles Uzbek Afghan correctly', () => {
 		// Given as argument
 		expect(isRTL('uz')).toBe(false)

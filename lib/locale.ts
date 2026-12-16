@@ -102,6 +102,40 @@ export function setTimezone(timezone: string): void {
 }
 
 /**
+ * All languages that are read right-to-left.
+ * Source: https://meta.wikimedia.org/wiki/Template:List_of_language_names_ordered_by_code
+ */
+const rtlLanguages = [
+
+	'ae', // Avestan
+	'ar', // 'العربية', Arabic
+	'arc', // Aramaic
+	'arz', // 'مصرى', Egyptian
+	'bcc', // 'بلوچی مکرانی', Southern Balochi
+	'bqi', // 'بختياري', Bakthiari
+	'ckb', // 'Soranî / کوردی', Sorani
+	'dv', // Dhivehi
+	'fa', // 'فارسی', Persian
+	'glk', // 'گیلکی', Gilaki
+	'ha', // 'هَوُسَ', Hausa
+	'he', // 'עברית', Hebrew
+	'khw', // 'کھوار', Khowar
+	'ks', // 'कॉशुर / کٲشُر', Kashmiri
+	'ku', // 'Kurdî / كوردی', Kurdish
+	'mzn', // 'مازِرونی', Mazanderani
+	'nqo', // 'ߒߞߏ', N’Ko
+	'pnb', // 'پنجابی', Western Punjabi
+	'ps', // 'پښتو', Pashto,
+	'sd', // 'سنڌي', Sindhi
+	'ug', // 'Uyghurche / ئۇيغۇرچە', Uyghur
+	'ur', // 'اردو', Urdu
+	'ur-PK', // 'اردو', Urdu (nextcloud BCP47 variant)
+	'uz-AF', // 'اوزبیکی', Uzbek Afghan
+	'yi', // 'ייִדיש', Yiddish
+
+]
+
+/**
  * Check whether the current, or a given, language is read right-to-left
  *
  * @param language Language code to check, defaults to current language
@@ -109,36 +143,8 @@ export function setTimezone(timezone: string): void {
 export function isRTL(language?: string): boolean {
 	const languageCode = language || getLanguage()
 
-	// Source: https://meta.wikimedia.org/wiki/Template:List_of_language_names_ordered_by_code
-	const rtlLanguages = [
-
-		'ae', // Avestan
-		'ar', // 'العربية', Arabic
-		'arc', // Aramaic
-		'arz', // 'مصرى', Egyptian
-		'bcc', // 'بلوچی مکرانی', Southern Balochi
-		'bqi', // 'بختياري', Bakthiari
-		'ckb', // 'Soranî / کوردی', Sorani
-		'dv', // Dhivehi
-		'fa', // 'فارسی', Persian
-		'glk', // 'گیلکی', Gilaki
-		'ha', // 'هَوُسَ', Hausa
-		'he', // 'עברית', Hebrew
-		'khw', // 'کھوار', Khowar
-		'ks', // 'कॉशुर / کٲشُر', Kashmiri
-		'ku', // 'Kurdî / كوردی', Kurdish
-		'mzn', // 'مازِرونی', Mazanderani
-		'nqo', // 'ߒߞߏ', N’Ko
-		'pnb', // 'پنجابی', Western Punjabi
-		'ps', // 'پښتو', Pashto,
-		'sd', // 'سنڌي', Sindhi
-		'ug', // 'Uyghurche / ئۇيغۇرچە', Uyghur
-		'ur', // 'اردو', Urdu
-		'ur-PK', // 'اردو', Urdu (nextcloud BCP47 variant)
-		'uz-AF', // 'اوزبیکی', Uzbek Afghan
-		'yi', // 'ייִדיש', Yiddish
-
-	]
-
+	// Check the exact language code for languages where only a regional variant is right-to-left (e.g. `uz-AF`),
+	// otherwise the language without the region is relevant (e.g. `ar` for `ar-SA`).
 	return rtlLanguages.includes(languageCode)
+		|| rtlLanguages.includes(languageCode.split(/[-_]/, 1)[0]!)
 }
