@@ -279,29 +279,37 @@ export function getPlural(number: number, language = getLanguage()) {
 	language = language.split(/[-@]/, 1)[0]!
 
 	/*
-	 * The plural rules are derived from code of the Zend Framework (2010-09-25),
+	 * The plural rules have to match the `Plural-Forms` of the translation files,
+	 * as those define the order of the translated plural forms.
+	 * For all languages translated on Transifex these are the rules used by Transifex,
+	 * the rules of the remaining languages are derived from code of the Zend Framework (2010-09-25),
 	 * which is subject to the new BSD license (http://framework.zend.com/license/new-bsd).
 	 * Copyright (c) 2005-2010 Zend Technologies USA Inc. (http://www.zend.com)
 	 */
 	switch (language) {
-		case 'az':
+		// nplurals=1; plural=0;
 		case 'bo':
 		case 'dz':
 		case 'id':
+		case 'ig':
 		case 'ja':
 		case 'jv':
-		case 'ka':
 		case 'km':
-		case 'kn':
 		case 'ko':
+		case 'lo':
 		case 'ms':
+		case 'my':
 		case 'th':
-		case 'tr':
+		case 'uz':
 		case 'vi':
 		case 'zh':
 			return 0
 
+		// nplurals=2; plural=(n != 1);
 		case 'af':
+		case 'an':
+		case 'ast':
+		case 'az':
 		case 'bn':
 		case 'bg':
 		case 'ca':
@@ -310,10 +318,8 @@ export function getPlural(number: number, language = getLanguage()) {
 		case 'el':
 		case 'en':
 		case 'eo':
-		case 'es':
 		case 'et':
 		case 'eu':
-		case 'fa':
 		case 'fi':
 		case 'fo':
 		case 'fur':
@@ -321,11 +327,14 @@ export function getPlural(number: number, language = getLanguage()) {
 		case 'gl':
 		case 'gu':
 		case 'ha':
-		case 'he':
+		case 'hi':
 		case 'hu':
-		case 'is':
-		case 'it':
+		case 'hy':
+		case 'ia':
+		case 'ka':
+		case 'kab':
 		case 'ku':
+		case 'la':
 		case 'lb':
 		case 'ml':
 		case 'mn':
@@ -336,13 +345,13 @@ export function getPlural(number: number, language = getLanguage()) {
 		case 'nl':
 		case 'nn':
 		case 'no':
-		case 'oc':
 		case 'om':
 		case 'or':
 		case 'pa':
 		case 'pap':
 		case 'ps':
-		case 'pt':
+		case 'sc':
+		case 'si':
 		case 'so':
 		case 'sq':
 		case 'sv':
@@ -350,32 +359,51 @@ export function getPlural(number: number, language = getLanguage()) {
 		case 'ta':
 		case 'te':
 		case 'tk':
+		case 'ug':
 		case 'ur':
 		case 'zu':
 			return number === 1 ? 0 : 1
 
+		// nplurals=2; plural=(n > 1);
 		case 'am':
 		case 'bh':
+		case 'fa':
 		case 'fil':
-		case 'fr':
 		case 'gun':
-		case 'hi':
-		case 'hy':
+		case 'kn':
 		case 'ln':
 		case 'mg':
 		case 'nso':
-		case 'xbr':
+		case 'oc':
 		case 'ti':
+		case 'tr':
 		case 'wa':
-			return number === 0 || number === 1 ? 0 : 1
+			return number > 1 ? 1 : 0
 
-		case 'be':
+		// nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;
+		case 'fr':
+		case 'pt':
+		case 'xbr':
+			return number === 0 || number === 1
+				? 0
+				: number % 1000000 === 0
+					? 1
+					: 2
+
+		// nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;
+		case 'es':
+		case 'it':
+			return number === 1
+				? 0
+				: number !== 0 && number % 1000000 === 0
+					? 1
+					: 2
+
+		// nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);
 		case 'bs':
 		case 'hr':
-		case 'ru':
 		case 'sh':
 		case 'sr':
-		case 'uk':
 			return number % 10 === 1 && number % 100 !== 11
 				? 0
 				: number % 10 >= 2
@@ -384,20 +412,86 @@ export function getPlural(number: number, language = getLanguage()) {
 					? 1
 					: 2
 
-		case 'cs':
-		case 'sk':
-			return number === 1 ? 0 : number >= 2 && number <= 4 ? 1 : 2
-
-		case 'ga':
-			return number === 1 ? 0 : number === 2 ? 1 : 2
-
-		case 'lt':
+		// nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);
+		case 'be':
+		case 'ru':
 			return number % 10 === 1 && number % 100 !== 11
 				? 0
-				: number % 10 >= 2 && (number % 100 < 10 || number % 100 >= 20)
+				: number % 10 >= 2
+					&& number % 10 <= 4
+					&& (number % 100 < 12 || number % 100 > 14)
 					? 1
-					: 2
+					: number % 10 === 0
+						|| (number % 10 >= 5 && number % 10 <= 9)
+						|| (number % 100 >= 11 && number % 100 <= 14)
+						? 2
+						: 3
 
+		// Same as Russian, but only for integers - all other numbers use the 4th form
+		case 'uk':
+			return number % 1 !== 0
+				? 3
+				: number % 10 === 1 && number % 100 !== 11
+					? 0
+					: number % 10 >= 2
+						&& number % 10 <= 4
+						&& (number % 100 < 12 || number % 100 > 14)
+						? 1
+						: 2
+
+		// nplurals=4; plural=(n == 1 && n % 1 == 0) ? 0 : (n >= 2 && n <= 4 && n % 1 == 0) ? 1: (n % 1 != 0 ) ? 2 : 3;
+		case 'cs':
+		case 'sk':
+			return number === 1
+				? 0
+				: number >= 2 && number <= 4 && number % 1 === 0
+					? 1
+					: number % 1 !== 0
+						? 2
+						: 3
+
+		// nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);
+		case 'ga':
+			return number === 1
+				? 0
+				: number === 2
+					? 1
+					: number < 7
+						? 2
+						: number < 11
+							? 3
+							: 4
+
+		// nplurals=4; plural=(n==1 || n==11) ? 0 : (n==2 || n==12) ? 1 : (n > 2 && n < 20) ? 2 : 3;
+		case 'gd':
+			return number === 1 || number === 11
+				? 0
+				: number === 2 || number === 12
+					? 1
+					: number > 2 && number < 20
+						? 2
+						: 3
+
+		// nplurals=3; plural=(n == 1 && n % 1 == 0) ? 0 : (n == 2 && n % 1 == 0) ? 1: 2;
+		case 'he':
+			return number === 1 ? 0 : number === 2 ? 1 : 2
+
+		// nplurals=2; plural=(n % 10 != 1 || n % 100 == 11);
+		case 'is':
+			return number % 10 !== 1 || number % 100 === 11 ? 1 : 0
+
+		// nplurals=4; plural=(n % 10 == 1 && (n % 100 > 19 || n % 100 < 11) ? 0 : (n % 10 >= 2 && n % 10 <=9) && (n % 100 > 19 || n % 100 < 11) ? 1 : n % 1 != 0 ? 2: 3);
+		case 'lt':
+			return number % 10 === 1 && (number % 100 > 19 || number % 100 < 11)
+				? 0
+				: number % 10 >= 2 && number % 10 <= 9 && (number % 100 > 19 || number % 100 < 11)
+					? 1
+					: number % 1 !== 0
+						? 2
+						: 3
+
+		// nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);
+		case 'hsb':
 		case 'sl':
 			return number % 100 === 1
 				? 0
@@ -407,8 +501,9 @@ export function getPlural(number: number, language = getLanguage()) {
 						? 2
 						: 3
 
+		// nplurals=2; plural=(n % 10 == 1 && n % 100 != 11) ? 0 : 1;
 		case 'mk':
-			return number % 10 === 1 ? 0 : 1
+			return number % 10 === 1 && number % 100 !== 11 ? 0 : 1
 
 		case 'mt':
 			return number === 1
@@ -419,13 +514,15 @@ export function getPlural(number: number, language = getLanguage()) {
 						? 2
 						: 3
 
+		// nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : 2);
 		case 'lv':
-			return number === 0
+			return number % 10 === 1 && number % 100 !== 11
 				? 0
-				: number % 10 === 1 && number % 100 !== 11
+				: number !== 0
 					? 1
 					: 2
 
+		// nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);
 		case 'pl':
 			return number === 1
 				? 0
@@ -433,24 +530,31 @@ export function getPlural(number: number, language = getLanguage()) {
 					&& number % 10 <= 4
 					&& (number % 100 < 12 || number % 100 > 14)
 					? 1
-					: 2
+					: (number % 10 >= 0 && number % 10 <= 1)
+						|| (number % 10 >= 5 && number % 10 <= 9)
+						|| (number % 100 >= 12 && number % 100 <= 14)
+							? 2
+							: 3
 
+		// nplurals=4; plural=(n==1) ? 0 : (n==2) ? 1 : (n != 8 && n != 11) ? 2 : 3;
 		case 'cy':
 			return number === 1
 				? 0
 				: number === 2
 					? 1
-					: number === 8 || number === 11
+					: number !== 8 && number !== 11
 						? 2
 						: 3
 
+		// nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));
 		case 'ro':
 			return number === 1
 				? 0
-				: number === 0 || (number % 100 > 0 && number % 100 < 20)
-					? 1
-					: 2
+				: number % 100 > 19 || (number % 100 === 0 && number !== 0)
+					? 2
+					: 1
 
+		// nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;
 		case 'ar':
 			return number === 0
 				? 0
@@ -463,6 +567,21 @@ export function getPlural(number: number, language = getLanguage()) {
 							: number % 100 >= 11 && number % 100 <= 99
 								? 4
 								: 5
+
+		// nplurals=5; see the Transifex rules for Breton
+		case 'br':
+			return number % 10 === 1 && number % 100 !== 11 && number % 100 !== 71 && number % 100 !== 91
+				? 0
+				: number % 10 === 2 && number % 100 !== 12 && number % 100 !== 72 && number % 100 !== 92
+					? 1
+					: (number % 10 === 3 || number % 10 === 4 || number % 10 === 9)
+						&& (number % 100 < 10 || number % 100 > 19)
+						&& (number % 100 < 70 || number % 100 > 79)
+						&& (number % 100 < 90 || number % 100 > 99)
+							? 2
+							: number !== 0 && number % 1000000 === 0
+								? 3
+								: 4
 
 		default:
 			return 0
