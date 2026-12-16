@@ -214,6 +214,34 @@ msgstr "incorrect"
 		expect(translation).toEqual('correct')
 	})
 
+	it('does not use the header of the translation file as translation', () => {
+		const pot = `msgid ""
+msgstr ""
+"Last-Translator: Translator, 2020\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: sv\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "abc"
+msgstr "def"
+`
+		const gt = getGettextBuilder()
+			.setLanguage('sv')
+			.addTranslation('sv', po.parse(pot))
+			.build()
+
+		expect(gt.gettext('')).toEqual('')
+		expect(gt.gettext('abc')).toEqual('def')
+	})
+
+	it('does not replace the number placeholder without a number', () => {
+		const gt = getGettextBuilder()
+			.setLanguage('en')
+			.build()
+
+		expect(gt.gettext('Use %n as placeholder')).toEqual('Use %n as placeholder')
+	})
+
 	it('can add translations afterwards', () => {
 		const pot = `msgid ""
 msgstr ""

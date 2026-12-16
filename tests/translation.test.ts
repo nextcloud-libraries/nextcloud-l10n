@@ -198,6 +198,36 @@ describe('translate', () => {
 		expect(translatePlural('core', ...text, 2)).toBe('Lade 2 Dateien von {url} herunter')
 	})
 
+	it('does not replace the number placeholder if no number is given', () => {
+		expect(translate('core', 'Use %n as the placeholder of {name}', { name: 'the number' }))
+			.toBe('Use %n as the placeholder of the number')
+	})
+
+	it('ignores null as placeholders', () => {
+		// @ts-expect-error null is not allowed by the types but used by legacy code
+		expect(translate('core', 'Hello {name}', null)).toBe('Hallo {name}')
+	})
+
+	it.each(['constructor', 'toString', 'hasOwnProperty', '__proto__'])('does not resolve the message "%s" to object members', (text) => {
+		expect(translate('core', text)).toBe(text)
+		expect(translate('core', text, { name: 'value' } as never)).toBe(text)
+		expect(translate('unknown-app', text)).toBe(text)
+		expect(translatePlural('core', text, text, 2)).toBe(text)
+	})
+
+	it('does not translate the plural form a second time', () => {
+		register('double', {
+			'_%n file_::_%n files_': ['%n Datei', 'Open'],
+			Open: 'Öffnen',
+		})
+		try {
+			expect(translatePlural('double', '%n file', '%n files', 1)).toBe('1 Datei')
+			expect(translatePlural('double', '%n file', '%n files', 2)).toBe('Open')
+		} finally {
+			unregister('double')
+		}
+	})
+
 	it('has "t" alias for "translate"', () => {
 		expect(t).toBe(translate)
 	})

@@ -63,6 +63,8 @@ class GettextWrapper {
 	 */
 	addTranslations(bundle: GettextTranslationBundle): void {
 		const dict = Object.values(bundle.translations[''] ?? {})
+			// the entry with an empty message id is the header of the translation file and not a translation
+			.filter(({ msgid }) => msgid !== '')
 			.map(({ msgid, msgid_plural: msgidPlural, msgstr }) => {
 				if (msgidPlural !== undefined) {
 					return [`_${msgid}_::_${msgidPlural}_`, msgstr]
