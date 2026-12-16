@@ -20,26 +20,23 @@
   "type": "module",
   "exports": {
     ".": {
-      "types": "./dist/index.d.mts",
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.cjs"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
     },
     "./gettext": {
-      "types": "./dist/gettext.d.mts",
-      "import": "./dist/gettext.mjs",
-      "require": "./dist/gettext.cjs"
+      "types": "./dist/gettext.d.ts",
+      "import": "./dist/gettext.js"
     }
   },
-  "main": "dist/index.cjs",
-  "types": "dist/index.d.mts",
+  "types": "dist/index.d.ts",
   "files": [
     "AUTHORS.md",
     "dist"
   ],
   "scripts": {
-    "build": "vite --mode production build && LIBRARY_FORMAT=cjs vite --mode production build",
+    "build": "rimraf dist && tsc",
     "build:doc": "typedoc && touch dist/doc/.nojekyll",
-    "dev": "vite --mode development build --watch",
+    "dev": "tsc --watch",
     "lint": "eslint .",
     "lint:fix": "eslint --fix lib tests",
     "prerelease:format-changelog": "node build/format-changelog.mjs",
@@ -64,7 +61,6 @@
   "devDependencies": {
     "@nextcloud/browserslist-config": "^3.1.2",
     "@nextcloud/eslint-config": "^9.0.1",
-    "@nextcloud/vite-config": "^3.0.0-beta.2",
     "@types/escape-html": "^1.0.4",
     "@types/gettext-parser": "^9.0.0",
     "@types/node": "^26.6.12",
@@ -73,10 +69,11 @@
     "gettext-parser": "^10.0.0",
     "jsdom": "^31.0.1",
     "msw": "^3.0.10",
+    "rimraf": "^6.1.5",
     "typedoc": "^0.28.20",
     "typedoc-plugin-missing-exports": "^4.1.4",
-    "typescript": "^6.0.3",
-    "vite": "^8.4.2",
+    "typescript": "npm:@typescript/typescript6@^6.0.3",
+    "typescript-7": "npm:typescript@^7.0.2",
     "vitest": "^5.0.1"
   },
   "engines": {

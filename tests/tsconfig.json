@@ -1,5 +1,8 @@
 {
 	"extends": "../tsconfig.json",
-	"include": ["./**.ts", "../lib/**.ts"],
-	"exclude": []
+	"include": ["./**.ts", "../*.ts", "../lib/**.ts"],
+	"exclude": [],
+	"compilerOptions": {
+		"rootDir": ".."
+	}
 }
