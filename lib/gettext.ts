@@ -20,6 +20,7 @@ gt.gettext('some string to translate')
  */
 
 import type { AppTranslations, PluralFunction } from './registry.ts'
+import type { TranslationVariable } from './translation.ts'
 
 import { getLanguage, getPlural, translate, translatePlural } from './index.ts'
 
@@ -81,7 +82,7 @@ class GettextWrapper {
 	 * @param original original string to translate
 	 * @param placeholders map of placeholder key to value
 	 */
-	gettext(original: string, placeholders: Record<string, string | number> = {}): string {
+	gettext(original: string, placeholders: Record<string, TranslationVariable> = {}): string {
 		return translate('', original, placeholders, undefined, { bundle: this.bundle })
 	}
 
@@ -93,7 +94,7 @@ class GettextWrapper {
 	 * @param count The number to insert into the text
 	 * @param placeholders optional map of placeholder key to value
 	 */
-	ngettext(singular: string, plural: string, count: number, placeholders: Record<string, string | number> = {}): string {
+	ngettext(singular: string, plural: string, count: number, placeholders: Record<string, TranslationVariable> = {}): string {
 		return translatePlural('', singular, plural, count, placeholders, { bundle: this.bundle })
 	}
 }
