@@ -40,6 +40,27 @@ export function getFirstDay(): WeekDay {
 }
 
 /**
+ * Get the list of day names from Intl - starting with Sunday.
+ *
+ * @param format - The format of the names
+ */
+function getIntlDayNames(format: 'long' | 'short' | 'narrow'): string[] {
+	const formatter = new Intl.DateTimeFormat(getCanonicalLocale(), { weekday: format })
+	// The 4th January 1970 was a Sunday
+	return Array.from({ length: 7 }, (_, day) => formatter.format(new Date(1970, 0, 4 + day)))
+}
+
+/**
+ * Get the list of month names from Intl.
+ *
+ * @param format - The format of the names
+ */
+function getIntlMonthNames(format: 'long' | 'short'): string[] {
+	const formatter = new Intl.DateTimeFormat(getCanonicalLocale(), { month: format })
+	return Array.from({ length: 12 }, (_, month) => formatter.format(new Date(1970, month)))
+}
+
+/**
  * Get a list of day names (full names)
  */
 export function getDayNames(): string[] {
@@ -49,16 +70,7 @@ export function getDayNames(): string[] {
 	}
 
 	// Fallback to Intl
-	const locale = getCanonicalLocale()
-	return [
-		new Date(1970, 0, 4).toLocaleDateString(locale, { weekday: 'long' }),
-		new Date(1970, 0, 5).toLocaleDateString(locale, { weekday: 'long' }),
-		new Date(1970, 0, 6).toLocaleDateString(locale, { weekday: 'long' }),
-		new Date(1970, 0, 7).toLocaleDateString(locale, { weekday: 'long' }),
-		new Date(1970, 0, 8).toLocaleDateString(locale, { weekday: 'long' }),
-		new Date(1970, 0, 9).toLocaleDateString(locale, { weekday: 'long' }),
-		new Date(1970, 0, 10).toLocaleDateString(locale, { weekday: 'long' }),
-	]
+	return getIntlDayNames('long')
 }
 
 /**
@@ -72,16 +84,7 @@ export function getDayNamesShort(): string[] {
 
 	// Fallback to Intl
 	// Note: short is shorter than server's "short", but it's the closest we can get
-	const locale = getCanonicalLocale()
-	return [
-		new Date(1970, 0, 4).toLocaleDateString(locale, { weekday: 'short' }),
-		new Date(1970, 0, 5).toLocaleDateString(locale, { weekday: 'short' }),
-		new Date(1970, 0, 6).toLocaleDateString(locale, { weekday: 'short' }),
-		new Date(1970, 0, 7).toLocaleDateString(locale, { weekday: 'short' }),
-		new Date(1970, 0, 8).toLocaleDateString(locale, { weekday: 'short' }),
-		new Date(1970, 0, 9).toLocaleDateString(locale, { weekday: 'short' }),
-		new Date(1970, 0, 10).toLocaleDateString(locale, { weekday: 'short' }),
-	]
+	return getIntlDayNames('short')
 }
 
 /**
@@ -95,16 +98,7 @@ export function getDayNamesMin(): string[] {
 
 	// Fallback to Intl
 	// Note: narrow is shorter than server's "min", but it's the closest we can get
-	const locale = getCanonicalLocale()
-	return [
-		new Date(1970, 0, 4).toLocaleDateString(locale, { weekday: 'narrow' }),
-		new Date(1970, 0, 5).toLocaleDateString(locale, { weekday: 'narrow' }),
-		new Date(1970, 0, 6).toLocaleDateString(locale, { weekday: 'narrow' }),
-		new Date(1970, 0, 7).toLocaleDateString(locale, { weekday: 'narrow' }),
-		new Date(1970, 0, 8).toLocaleDateString(locale, { weekday: 'narrow' }),
-		new Date(1970, 0, 9).toLocaleDateString(locale, { weekday: 'narrow' }),
-		new Date(1970, 0, 10).toLocaleDateString(locale, { weekday: 'narrow' }),
-	]
+	return getIntlDayNames('narrow')
 }
 
 /**
@@ -117,21 +111,7 @@ export function getMonthNames(): string[] {
 	}
 
 	// Fallback to Intl
-	const locale = getCanonicalLocale()
-	return [
-		new Date(1970, 0).toLocaleDateString(locale, { month: 'long' }),
-		new Date(1970, 1).toLocaleDateString(locale, { month: 'long' }),
-		new Date(1970, 2).toLocaleDateString(locale, { month: 'long' }),
-		new Date(1970, 3).toLocaleDateString(locale, { month: 'long' }),
-		new Date(1970, 4).toLocaleDateString(locale, { month: 'long' }),
-		new Date(1970, 5).toLocaleDateString(locale, { month: 'long' }),
-		new Date(1970, 6).toLocaleDateString(locale, { month: 'long' }),
-		new Date(1970, 7).toLocaleDateString(locale, { month: 'long' }),
-		new Date(1970, 8).toLocaleDateString(locale, { month: 'long' }),
-		new Date(1970, 9).toLocaleDateString(locale, { month: 'long' }),
-		new Date(1970, 10).toLocaleDateString(locale, { month: 'long' }),
-		new Date(1970, 11).toLocaleDateString(locale, { month: 'long' }),
-	]
+	return getIntlMonthNames('long')
 }
 
 /**
@@ -144,19 +124,5 @@ export function getMonthNamesShort(): string[] {
 	}
 
 	// Fallback to Intl
-	const locale = getCanonicalLocale()
-	return [
-		new Date(1970, 0).toLocaleDateString(locale, { month: 'short' }),
-		new Date(1970, 1).toLocaleDateString(locale, { month: 'short' }),
-		new Date(1970, 2).toLocaleDateString(locale, { month: 'short' }),
-		new Date(1970, 3).toLocaleDateString(locale, { month: 'short' }),
-		new Date(1970, 4).toLocaleDateString(locale, { month: 'short' }),
-		new Date(1970, 5).toLocaleDateString(locale, { month: 'short' }),
-		new Date(1970, 6).toLocaleDateString(locale, { month: 'short' }),
-		new Date(1970, 7).toLocaleDateString(locale, { month: 'short' }),
-		new Date(1970, 8).toLocaleDateString(locale, { month: 'short' }),
-		new Date(1970, 9).toLocaleDateString(locale, { month: 'short' }),
-		new Date(1970, 10).toLocaleDateString(locale, { month: 'short' }),
-		new Date(1970, 11).toLocaleDateString(locale, { month: 'short' }),
-	]
+	return getIntlMonthNames('short')
 }

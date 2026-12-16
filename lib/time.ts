@@ -29,6 +29,44 @@ export interface FormatDateOptions {
 }
 
 /**
+ * Cache of the formatters as creating `Intl` formatters is expensive
+ * and the formatting is often used for a lot of timestamps - like in lists.
+ */
+const formatters = new Map<string, Intl.RelativeTimeFormat | Intl.DateTimeFormat>()
+
+/**
+ * Get a (cached) formatter for relative times.
+ *
+ * @param languages - The languages to use
+ * @param style - The formatting style
+ */
+function getRelativeTimeFormatter(languages: string[], style: Intl.RelativeTimeFormatStyle): Intl.RelativeTimeFormat {
+	const key = JSON.stringify(['relative', languages, style])
+	let formatter = formatters.get(key) as Intl.RelativeTimeFormat | undefined
+	if (formatter === undefined) {
+		formatter = new Intl.RelativeTimeFormat(languages, { numeric: 'auto', style })
+		formatters.set(key, formatter)
+	}
+	return formatter
+}
+
+/**
+ * Get a (cached) formatter for dates.
+ *
+ * @param languages - The languages to use
+ * @param format - The formatting options
+ */
+function getDateTimeFormatter(languages: string[], format: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+	const key = JSON.stringify(['date', languages, format])
+	let formatter = formatters.get(key) as Intl.DateTimeFormat | undefined
+	if (formatter === undefined) {
+		formatter = new Intl.DateTimeFormat(languages, format)
+		formatters.set(key, formatter)
+	}
+	return formatter
+}
+
+/**
  * Format a given time as "relative time" also called "humanizing".
  *
  * @param timestamp Timestamp or Date object
@@ -48,7 +86,8 @@ export function formatRelativeTime(
 	/** ECMA Date object of the timestamp */
 	const date = new Date(timestamp)
 
-	const formatter = new Intl.RelativeTimeFormat([options.language, getLanguage()], { numeric: 'auto', style: options.relativeTime })
+	const languages = [options.language, getLanguage()]
+	const formatter = getRelativeTimeFormatter(languages, options.relativeTime)
 	const diff = date.getTime() - Date.now()
 	const seconds = diff / 1000
 
@@ -80,6 +119,5 @@ export function formatRelativeTime(
 		? { month: options.relativeTime, day: 'numeric' }
 		: { year: options.relativeTime === 'narrow' ? '2-digit' : 'numeric', month: options.relativeTime }
 
-	const dateTimeFormatter = new Intl.DateTimeFormat([options.language, getLanguage()], format)
-	return dateTimeFormatter.format(date)
+	return getDateTimeFormatter(languages, format).format(date)
 }

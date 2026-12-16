@@ -64,6 +64,25 @@ describe('time - formatRelativeTime', () => {
 		expect(formatRelativeTime(new Date('2024-12-31T23:58:00Z'), { language: 'en' })).toBe('2 minutes ago')
 	})
 
+	it('reuses the formatters', () => {
+		const relativeTimeFormat = vi.spyOn(Intl, 'RelativeTimeFormat')
+		const dateTimeFormat = vi.spyOn(Intl, 'DateTimeFormat')
+
+		expect(formatRelativeTime(new Date('2024-12-31T23:58:00Z'), { language: 'fi' })).toBe('2 minuuttia sitten')
+		expect(formatRelativeTime(new Date('2024-12-31T23:57:00Z'), { language: 'fi' })).toBe('3 minuuttia sitten')
+		expect(relativeTimeFormat).toBeCalledTimes(1)
+
+		// but different options need different formatters
+		expect(formatRelativeTime(new Date('2024-12-31T23:57:00Z'), { language: 'fi', relativeTime: 'short' })).toBe('3 min sitten')
+		expect(relativeTimeFormat).toBeCalledTimes(2)
+
+		expect(formatRelativeTime(new Date('2024-06-01T12:00:00Z'), { language: 'fi' })).toBe('kesäkuu 2024')
+		expect(formatRelativeTime(new Date('2024-05-01T12:00:00Z'), { language: 'fi' })).toBe('toukokuu 2024')
+		expect(dateTimeFormat).toBeCalledTimes(1)
+
+		vi.restoreAllMocks()
+	})
+
 	it('uses the calendar year to decide whether to show the year', () => {
 		vi.setSystemTime(new Date('2025-06-01T12:00:00Z'))
 		expect(formatRelativeTime(new Date('2024-11-15T12:00:00Z'))).toBe('November 2024')
