@@ -180,6 +180,30 @@ msgstr "xyz"
 		expect(translation).toEqual('test & stuff')
 	})
 
+	it('translates plurals for a detected language with region', () => {
+		const pot = `msgid ""
+msgstr ""
+"Last-Translator: Translator, 2020\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: de_DE\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "%n file removed"
+msgid_plural "%n files removed"
+msgstr[0] "%n Datei entfernt"
+msgstr[1] "%n Dateien entfernt"
+`
+		// this is what Nextcloud sets as the language of the document
+		setLanguage('de-DE')
+		const gt = getGettextBuilder()
+			.detectLanguage()
+			.addTranslation('de_DE', po.parse(pot))
+			.build()
+
+		expect(gt.ngettext('%n file removed', '%n files removed', 1)).toEqual('1 Datei entfernt')
+		expect(gt.ngettext('%n file removed', '%n files removed', 2)).toEqual('2 Dateien entfernt')
+	})
+
 	it('can autodetect the language', () => {
 		const pot = `msgid ""
 msgstr ""
