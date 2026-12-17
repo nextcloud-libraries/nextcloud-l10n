@@ -39,9 +39,10 @@ msgstr "Öffnen"
 `
 
 describe('compileCatalog', () => {
-	it('compiles to the runtime format and drops header, untranslated and fuzzy entries', () => {
+	it('compiles to the runtime format and drops header and untranslated entries', () => {
 		expect(compileCatalog(dePo)).toStrictEqual({
 			Save: 'Speichern',
+			Fuzzy: 'Unscharf',
 			'_%n file_::_%n files_': ['%n Datei', '%n Dateien'],
 		})
 	})

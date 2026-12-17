@@ -55,7 +55,7 @@ export interface BundleResult {
 /**
  * Compile a gettext catalog into the compact translations format used at runtime.
  *
- * Header, untranslated and fuzzy entries are removed.
+ * Header and untranslated entries are removed.
  * Plural entries use the `_singular_::_plural_` key used by `translatePlural`.
  *
  * @param content - Content of the gettext (.po) file
@@ -68,7 +68,7 @@ export function compileCatalog(content: string | Buffer, warn: (message: string)
 
 	for (const [context, entries] of Object.entries(catalog.translations)) {
 		for (const [msgid, entry] of Object.entries(entries)) {
-			if (msgid === '' || entry.comments?.flag?.includes('fuzzy') || !entry.msgstr.some(Boolean)) {
+			if (msgid === '' || !entry.msgstr.some(Boolean)) {
 				continue
 			}
 			if (context !== '') {
