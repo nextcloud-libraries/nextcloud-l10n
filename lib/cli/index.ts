@@ -8,7 +8,6 @@
 
 import { relative } from 'node:path'
 import { parseArgs } from 'node:util'
-import { bundleTranslations } from './bundle.ts'
 
 const USAGE = `Usage: nextcloud-l10n bundle <input-dir> --output <output-dir>
 
@@ -38,6 +37,15 @@ if (command !== 'bundle' || !input || !values.output || rest.length > 0) {
 	console.error(USAGE)
 	process.exit(1)
 }
+
+// gettext-parser is an optional peer dependency, only needed for the CLI
+const { bundleTranslations } = await import('./bundle.ts').catch((error) => {
+	if (error?.code === 'ERR_MODULE_NOT_FOUND' && String(error.message).includes('gettext-parser')) {
+		console.error('error: The `gettext-parser` package is required, install it with `npm install --save-dev gettext-parser`')
+		process.exit(1)
+	}
+	throw error
+})
 
 try {
 	const { languages, skipped } = await bundleTranslations({

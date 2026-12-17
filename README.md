@@ -150,6 +150,9 @@ Instead the `nextcloud-l10n` command can compile the gettext files into one modu
 and `loadGettext` loads only the translations for the current user's language:
 
 ```sh
+# The CLI requires the optional peer dependency `gettext-parser`
+npm install --save-dev gettext-parser
+
 # Compiles l10n/<language>.po(t) into src/l10n/<language>.mjs and src/l10n/index.mjs
 npx nextcloud-l10n bundle l10n --output src/l10n
 ```
