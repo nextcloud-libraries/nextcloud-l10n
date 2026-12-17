@@ -117,6 +117,28 @@ console.log(JSON.stringify({ languages: Object.keys(loaders), fr: (await loaders
 		expect(files).toContain('custom.mjs')
 	})
 
+	it('escapes characters that are unsafe in generated code', async () => {
+		await writeFile(join(input, 'fr.po'), `${header}\nmsgid "</script><b>"\nmsgstr "</script>\u2028\u2029"\n`)
+		await bundleTranslations({ input, output })
+
+		const code = await readFile(join(output, 'fr.mjs'), 'utf-8')
+		expect(code).not.toMatch(/[<>\u2028\u2029]/)
+
+		const script = `const { default: fr } = await import(process.argv[1])
+console.log(JSON.stringify(fr))`
+		const stdout = execFileSync(process.execPath, ['--input-type=module', '-e', script, pathToFileURL(join(output, 'fr.mjs')).href], { encoding: 'utf-8' })
+		expect(JSON.parse(stdout)).toEqual({ '</script><b>': '</script>\u2028\u2029' })
+	})
+
+	it.each([
+		'de (copy).po',
+		'de?raw.po',
+		'README.po',
+	])('fails on invalid language code in file name "%s"', async (file) => {
+		await writeFile(join(input, file), `${header}\nmsgid "Save"\nmsgstr "Speichern"\n`)
+		await expect(bundleTranslations({ input, output })).rejects.toThrow('Invalid language code')
+	})
+
 	it('fails on duplicated languages', async () => {
 		await writeFile(join(input, 'fr.pot'), `${header}\nmsgid "Save"\nmsgstr "Enregistrer"\n`)
 		await expect(bundleTranslations({ input, output })).rejects.toThrow('fr')
