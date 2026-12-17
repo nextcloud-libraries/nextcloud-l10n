@@ -55,4 +55,10 @@ describe('isRTL', () => {
 		setLanguage('uz-AF')
 		expect(isRTL()).toBe(true)
 	})
+
+	it('handles language with script tag correctly', () => {
+		expect(isRTL('pa')).toBe(false)
+		expect(isRTL('pa-Arab')).toBe(true)
+		expect(isRTL('pa-Arab-PK')).toBe(true)
+	})
 })
