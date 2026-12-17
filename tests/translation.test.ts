@@ -41,13 +41,13 @@ describe('translate', () => {
 
 	it('without placeholder HTML escaping', () => {
 		const text = 'Hello {name}'
-		const translation = translate('core', text, { name: '<del>Name</del>' }, undefined, { escape: false })
+		const translation = translate('core', text, { name: '<del>Name</del>' }, { escape: false })
 		expect(translation).toBe('Hallo <del>Name</del>')
 	})
 
 	it('without placeholder HTML escaping on links', () => {
 		const text = 'Hello {start}Nextcloud{end}'
-		const translation = translate('core', text, { start: '<a href="https://nextcloud.com">', end: '</a>' }, undefined, { escape: false })
+		const translation = translate('core', text, { start: '<a href="https://nextcloud.com">', end: '</a>' }, { escape: false })
 		expect(translation).toBe('Hello <a href="https://nextcloud.com">Nextcloud</a>')
 	})
 
@@ -59,32 +59,32 @@ describe('translate', () => {
 
 	it('with global placeholder HTML escaping and enabled on parameter', () => {
 		const text = 'Hello {name}'
-		const translation = translate('core', text, { name: { value: '<del>Name</del>', escape: true } }, undefined, { escape: true })
+		const translation = translate('core', text, { name: { value: '<del>Name</del>', escape: true } }, { escape: true })
 		expect(translation).toBe('Hallo &lt;del&gt;Name&lt;/del&gt;')
 	})
 
 	it('with global placeholder HTML escaping but disabled on parameter', () => {
 		const text = 'Hello {name}'
-		const translation = translate('core', text, { name: { value: '<del>Name</del>', escape: false } }, undefined, { escape: true })
+		const translation = translate('core', text, { name: { value: '<del>Name</del>', escape: false } }, { escape: true })
 		expect(translation).toBe('Hallo <del>Name</del>')
 	})
 
 	it('without global placeholder HTML escaping but enabled on parameter', () => {
 		const text = 'Hello {name}'
-		const translation = translate('core', text, { name: { value: '<del>Name</del>', escape: true } }, undefined, { escape: false })
+		const translation = translate('core', text, { name: { value: '<del>Name</del>', escape: true } }, { escape: false })
 		expect(translation).toBe('Hallo &lt;del&gt;Name&lt;/del&gt;')
 	})
 
 	it('without global placeholder HTML escaping and disabled on parameter', () => {
 		const text = 'Hello {name}'
-		const translation = translate('core', text, { name: { value: '<del>Name</del>', escape: false } }, undefined, { escape: false })
+		const translation = translate('core', text, { name: { value: '<del>Name</del>', escape: false } }, { escape: false })
 		expect(translation).toBe('Hallo <del>Name</del>')
 	})
 
 	it('with global placeholder HTML escaping and invalid per-parameter escaping', () => {
 		const text = 'Hello {name}'
 		// @ts-expect-error We test calling it with an invalid value (missing)
-		const translation = translate('core', text, { name: { value: '<del>Name</del>' } }, undefined, { escape: true })
+		const translation = translate('core', text, { name: { value: '<del>Name</del>' } }, { escape: true })
 		// `escape` needs to be an boolean, otherwise we fallback to `false` to prevent security issues
 		// So in this case `undefined` is falsy but we still enforce escaping as we only accept `false`
 		expect(translation).toBe('Hallo &lt;del&gt;Name&lt;/del&gt;')
@@ -93,14 +93,14 @@ describe('translate', () => {
 	it('witout global placeholder HTML escaping and invalid per-parameter escaping', () => {
 		const text = 'Hello {name}'
 		// @ts-expect-error We test calling it with an invalid value
-		const translation = translate('core', text, { name: { value: '<del>Name</del>', escape: 0 } }, undefined, { escape: false })
+		const translation = translate('core', text, { name: { value: '<del>Name</del>', escape: 0 } }, { escape: false })
 		// `escape` needs to be an boolean, otherwise we fallback to `false` to prevent security issues
 		expect(translation).toBe('Hallo &lt;del&gt;Name&lt;/del&gt;')
 	})
 
 	it('without placeholder XSS sanitizing', () => {
 		const text = 'Hello {name}'
-		const translation = translate('core', text, { name: '<img src=x onerror=alert(1)//>' }, undefined, { sanitize: false, escape: false })
+		const translation = translate('core', text, { name: '<img src=x onerror=alert(1)//>' }, { sanitize: false, escape: false })
 		expect(translation).toBe('Hallo <img src=x onerror=alert(1)//>')
 	})
 
@@ -113,7 +113,7 @@ describe('translate', () => {
 	// DOMPurify only works with real DOM
 	it.skipIf(typeof globalThis.document === 'undefined')('with placeholder XSS sanitizing', () => {
 		const text = 'Hello {name}'
-		const translation = translate('core', text, { name: '<img src=x onerror=alert(1)//>' }, undefined, { escape: false })
+		const translation = translate('core', text, { name: '<img src=x onerror=alert(1)//>' }, { escape: false })
 		expect(translation).toBe('Hallo <img src="x">')
 	})
 

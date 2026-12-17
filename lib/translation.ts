@@ -49,11 +49,6 @@ type TranslationVariables<K extends string> = Record<ExtractedVariables<K>, Tran
 
 export function translate<T extends string>(app: string, text: T, placeholders?: TranslationVariables<T>, options?: TranslationOptions): string
 export function translate<T extends string>(app: string, text: T, number?: number, options?: TranslationOptions): string
-/**
- * @inheritdoc
- * @deprecated This overload is deprecated either use placeholders or a number but not both
- */
-export function translate<T extends string>(app: string, text: T, placeholders?: TranslationVariables<T>, number?: number, options?: TranslationOptions): string
 
 /**
  * Translate a string
@@ -61,8 +56,7 @@ export function translate<T extends string>(app: string, text: T, placeholders?:
  * @param app - The id of the app for which to translate the string
  * @param text - The string to translate
  * @param placeholdersOrNumber - Map of placeholder key to value or a number replacing `%n`
- * @param optionsOrNumber - The translation options or a number to replace `%n` with
- * @param options - Options object
+ * @param options - The translation options
  * @param options.escape - Enable/disable auto escape of placeholders (by default enabled)
  * @param options.sanitize - Enable/disable sanitization (by default enabled) [WARNING: This only work in DOM environment!]
  */
@@ -70,18 +64,10 @@ export function translate<T extends string>(
 	app: string,
 	text: T,
 	placeholdersOrNumber?: TranslationVariables<T> | number,
-	optionsOrNumber?: number | TranslationOptions,
 	options?: TranslationOptions,
 ): string {
 	const vars = typeof placeholdersOrNumber === 'object' && placeholdersOrNumber !== null ? placeholdersOrNumber : undefined
-	const number = typeof optionsOrNumber === 'number' ? optionsOrNumber : (typeof placeholdersOrNumber === 'number' ? placeholdersOrNumber : undefined)
-	const allOptions = typeof options === 'object'
-		? options
-		: (
-				typeof optionsOrNumber === 'object'
-					? optionsOrNumber
-					: undefined
-			)
+	const number = typeof placeholdersOrNumber === 'number' ? placeholdersOrNumber : undefined
 
 	const bundle = options?.bundle ?? getAppTranslations(app)
 	const translation = getTranslation(bundle, text)
@@ -89,7 +75,7 @@ export function translate<T extends string>(
 		(Array.isArray(translation) ? translation[0] : translation) || text,
 		vars,
 		number,
-		allOptions,
+		options,
 	)
 }
 
@@ -229,12 +215,10 @@ export function translatePlural<T extends string, K extends string>(
 		}
 	}
 
-	// vars type is casted to allow extra keys without runtime filtering (they are harmless), and without allowing wrong keys in translate
-	if (number === 1) {
-		return translate(app, textSingular, vars as TranslationVariables<T>, number, options)
-	} else {
-		return translate(app, textPlural, vars as TranslationVariables<K>, number, options)
-	}
+	// fallback to the English translation if the translation is missing or the plural form is empty
+	const translation = (number === 1 ? textSingular : textPlural)
+		.replace(/%n/g, String(number))
+	return translate(app, translation, vars, options)
 }
 
 /**
