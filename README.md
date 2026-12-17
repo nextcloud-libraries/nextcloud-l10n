@@ -58,10 +58,9 @@ t(
   'myapp',
   'See also the {linkStart}documentation{linkEnd}.',
   {
-    linkStart: '<a href="http://example.com">'
+    linkStart: '<a href="http://example.com">',
     linkEnd: '</a>',
   },
-  undefined, // this would be a number replacement
   { escape: false },
 )
 ```
@@ -93,13 +92,13 @@ const po = ... // Use https://github.com/smhg/gettext-parser to read and convert
 
 // When using this for a Nextcloud app you can auto-detect the language
 const gt = getGettextBuilder()
-    .detectLocale()
+    .detectLanguage()
     .addTranslation('sv', po)
     .build()
 
 // But it is also possible to force a language
 const gt = getGettextBuilder()
-    .setLocale('sv')
+    .setLanguage('sv')
     .addTranslation('sv', po)
     .build()
 ```
