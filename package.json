@@ -70,7 +70,7 @@
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.16.0",
     "gettext-parser": "^10.0.4",
-    "jsdom": "^31.0.1",
+    "jsdom": "^31.3.0",
     "msw": "^3.0.10",
     "rimraf": "^6.1.5",
     "typedoc": "^0.28.20",
