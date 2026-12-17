@@ -6,6 +6,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## 4.0.0 - UNRELEASED
+### Breaking
+- The common JS entry point is removed. This package is now pure ESM.
+- `GettextBuilder.getLocale` was deprecated and is now removed. Instead use `GettextBuilder.getLanguage`
+
 ## 3.5.0 - 2026-12-15
 ### ℹ️ Notes
 * The package is now marked as side effect free (`"sideEffects": false`), so bundlers can tree-shake unused parts.
