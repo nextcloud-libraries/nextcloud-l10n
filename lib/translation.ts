@@ -231,22 +231,7 @@ const pendingRequests = new Map<string, Promise<void>>()
  *
  * @param appName - Name of the app to load
  */
-export async function loadTranslations(appName: string): Promise<AppTranslations>
-/**
- * Load an app's translation bundle if not loaded already.
- *
- * @param appName - Name of the app to load
- * @param callback - Callback to be called when the translations are loaded
- * @deprecated Use the returned promise instead
- */
-export async function loadTranslations(appName: string, callback: (...args: []) => unknown): Promise<AppTranslations>
-/**
- * Load an app's translation bundle if not loaded already.
- *
- * @param appName - Name of the app to load
- * @param callback - Callback to be called when the translations are loaded (deprecated)
- */
-export async function loadTranslations(appName: string, callback?: (bundle: AppTranslations) => void): Promise<AppTranslations> {
+export async function loadTranslations(appName: string): Promise<AppTranslations> {
 	if (!hasAppTranslations(appName) && getLanguage() !== 'en') {
 		// The translation files use the POSIX notation - e.g. the language `de-DE` is stored as `de_DE.json`
 		const url = generateFilePath(appName, 'l10n', getLanguage().replaceAll('-', '_') + '.json')
@@ -262,7 +247,6 @@ export async function loadTranslations(appName: string, callback?: (bundle: AppT
 	}
 
 	const bundle = getAppTranslations(appName)
-	callback?.(bundle)
 	return bundle
 }
 

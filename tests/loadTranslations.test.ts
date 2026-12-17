@@ -61,16 +61,14 @@ describe('loadTranslations', () => {
 		vi.clearAllMocks()
 	})
 
-	it('calls callback if app already exists', async () => {
+	it('resolves if app already exists', async () => {
 		register('myapp', {
 			Bye: 'Tschüss',
 		})
 
-		const callback = vi.fn()
 		try {
-			await loadTranslations('myapp', callback)
-			// Callback called
-			expect(callback).toBeCalledTimes(1)
+			const bundle = await loadTranslations('myapp')
+			expect(bundle.translations).toEqual({ Bye: 'Tschüss' })
 			// Old translations work
 			expect(translate('myapp', 'Bye')).toBe('Tschüss')
 			// does not override translations
@@ -82,24 +80,21 @@ describe('loadTranslations', () => {
 		}
 	})
 
-	it('calls callback if locale is English', async () => {
+	it('resolves without fetching if locale is English', async () => {
 		setLanguage('en')
-		const callback = vi.fn()
+		const fetchSpy = vi.spyOn(globalThis, 'fetch')
 
 		try {
-			await loadTranslations('myapp', callback)
-			// Callback called
-			expect(callback).toBeCalledTimes(1)
-		} catch (e) {
-			expect(e).toBe('Unexpected error')
+			const bundle = await loadTranslations('myapp')
+			expect(bundle.translations).toEqual({})
+			expect(fetchSpy).not.toHaveBeenCalled()
+		} finally {
+			fetchSpy.mockRestore()
 		}
 	})
 
 	it('registers new translations', async () => {
-		const callback = vi.fn()
-		await loadTranslations('myapp', callback)
-		// Callback called
-		expect(callback).toBeCalledTimes(1)
+		await loadTranslations('myapp')
 		// New translations work
 		expect(translate('myapp', 'Hello world!')).toBe('Hallo Welt!')
 	})
@@ -117,11 +112,9 @@ describe('loadTranslations', () => {
 
 	it('resolves with the registered bundle', async () => {
 		try {
-			const callback = vi.fn()
-			const bundle = await loadTranslations('myapp', callback)
+			const bundle = await loadTranslations('myapp')
 			expect(bundle.translations).toEqual({ 'Hello world!': 'Hallo Welt!' })
 			expect(bundle.pluralFunction).toBeTypeOf('function')
-			expect(callback).toBeCalledWith(bundle)
 			// same result if already loaded
 			expect(await loadTranslations('myapp')).toEqual(bundle)
 		} finally {
@@ -155,18 +148,6 @@ describe('loadTranslations', () => {
 			expect(translate('retry', 'Bye')).toBe('Tschüss')
 		} finally {
 			unregister('retry')
-		}
-	})
-
-	it('does not swallow errors of the callback', async () => {
-		try {
-			await expect(() => loadTranslations('myapp', () => {
-				throw new Error('Callback error')
-			})).rejects.toThrow('Callback error')
-			// but the translations are registered
-			expect(translate('myapp', 'Hello world!')).toBe('Hallo Welt!')
-		} finally {
-			unregister('myapp')
 		}
 	})
 
