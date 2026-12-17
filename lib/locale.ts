@@ -145,6 +145,7 @@ export function isRTL(language?: string): boolean {
 
 	// Check the exact language code for languages where only a regional variant is right-to-left (e.g. `uz-AF`),
 	// otherwise the language without the region is relevant (e.g. `ar` for `ar-SA`).
-	return rtlLanguages.includes(languageCode)
+	return languageCode.includes('-Arab') // Arabic script (e.g. `pa` is ltr but `pa-Arab` is rtl)
+		|| rtlLanguages.includes(languageCode)
 		|| rtlLanguages.includes(languageCode.split(/[-_]/, 1)[0]!)
 }
