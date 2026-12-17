@@ -215,6 +215,11 @@ export function translatePlural<T extends string, K extends string>(
 }
 
 /**
+ * Currently pending requests for translation bundles by their URL.
+ */
+const pendingRequests = new Map<string, Promise<void>>()
+
+/**
  * Load an app's translation bundle if not loaded already.
  *
  * @param appName - Name of the app to load
@@ -235,35 +240,55 @@ export async function loadTranslations(appName: string, callback: (...args: []) 
  * @param callback - Callback to be called when the translations are loaded (deprecated)
  */
 export async function loadTranslations(appName: string, callback?: (bundle: AppTranslations) => void): Promise<AppTranslations> {
-	if (hasAppTranslations(appName) || getLanguage() === 'en') {
-		const bundle = getAppTranslations(appName)
-		callback?.(bundle)
-		return bundle
+	if (!hasAppTranslations(appName) && getLanguage() !== 'en') {
+		// The translation files use the POSIX notation - e.g. the language `de-DE` is stored as `de_DE.json`
+		const url = generateFilePath(appName, 'l10n', getLanguage().replaceAll('-', '_') + '.json')
+
+		// Ensure the same bundle is only requested once also if it is requested multiple times in parallel
+		let request = pendingRequests.get(url)
+		if (request === undefined) {
+			request = fetchTranslations(appName, url)
+				.finally(() => pendingRequests.delete(url))
+			pendingRequests.set(url, request)
+		}
+		await request
 	}
 
+	const bundle = getAppTranslations(appName)
+	callback?.(bundle)
+	return bundle
+}
+
+/**
+ * Fetch and register the translation bundle of an app.
+ *
+ * @param appName - Name of the app to load
+ * @param url - The URL of the translation bundle
+ */
+async function fetchTranslations(appName: string, url: string): Promise<void> {
 	let response: Response
 	try {
-		const url = generateFilePath(appName, 'l10n', getLanguage() + '.json')
 		response = await fetch(url)
 	} catch (error) {
 		throw new Error('Network error', { cause: error })
 	}
 
-	if (response.ok) {
-		try {
-			const bundle = await response.json()
-			if (typeof bundle.translations === 'object') {
-				register(appName, bundle.translations)
-				callback?.(bundle)
-				return bundle
-			}
-		} catch {
-			// error is probably a SyntaxError due to invalid response text, this is handled by next line
-		}
-		throw new Error('Invalid content of translation bundle')
-	} else {
-		throw new Error(response.statusText)
+	if (!response.ok) {
+		// The status text is optional - e.g. it is always empty for HTTP/2 or newer
+		throw new Error(response.statusText || `HTTP error ${response.status}`)
 	}
+
+	let bundle: { translations?: unknown } | null = null
+	try {
+		bundle = await response.json()
+	} catch {
+		// error is probably a SyntaxError due to invalid response text, this is handled below
+	}
+
+	if (typeof bundle?.translations !== 'object' || bundle.translations === null) {
+		throw new Error('Invalid content of translation bundle')
+	}
+	register(appName, bundle.translations as Translations)
 }
 
 /**
