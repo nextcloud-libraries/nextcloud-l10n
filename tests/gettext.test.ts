@@ -5,7 +5,7 @@
 
 import { po } from 'gettext-parser'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { getGettextBuilder } from '../lib/gettext.ts'
+import { getGettextBuilder, loadGettext, resolveLanguage } from '../lib/gettext.ts'
 import { setLanguage } from '../lib/locale.ts'
 
 describe('gettext', () => {
@@ -268,5 +268,91 @@ msgstr "def"
 
 		expect(gt.gettext('Copy to {name}', { name })).toBe('Copy to Tom & Jerry')
 		expect(gt.ngettext('%n file in {name}', '%n files in {name}', 2, { name })).toBe('2 files in Tom & Jerry')
+	})
+})
+
+describe('resolveLanguage', () => {
+	const available = ['de', 'de_DE', 'fr', 'pt_BR', 'sr@latin', 'zh_Hant']
+
+	it.each([
+		['de', 'de'],
+		['de-DE', 'de_DE'],
+		['de_DE', 'de_DE'],
+		['de-AT', 'de'],
+		['FR-fr', 'fr'],
+		['pt-BR', 'pt_BR'],
+		['sr-Latn', 'sr@latin'],
+		['zh-Hant-HK', 'zh_Hant'],
+	])('resolves %s to %s', (language, expected) => {
+		expect(resolveLanguage(language, available)).toBe(expected)
+	})
+
+	it('never resolves to a more specific language', () => {
+		expect(resolveLanguage('pt', available)).toBeUndefined()
+		expect(resolveLanguage('de', ['de_DE'])).toBeUndefined()
+	})
+
+	it('returns undefined for unknown languages', () => {
+		expect(resolveLanguage('en', available)).toBeUndefined()
+	})
+})
+
+describe('loadGettext', () => {
+	const de = {
+		Save: 'Speichern',
+		'_%n file_::_%n files_': ['%n Datei', '%n Dateien'],
+	}
+
+	it('only loads the requested language', async () => {
+		const loaders = {
+			de: vi.fn(async () => ({ default: de })),
+			fr: vi.fn(async () => ({ default: { Save: 'Enregistrer' } })),
+		}
+
+		const gt = await loadGettext(loaders, 'de-AT')
+
+		expect(loaders.de).toHaveBeenCalledOnce()
+		expect(loaders.fr).not.toHaveBeenCalled()
+		expect(gt.gettext('Save')).toBe('Speichern')
+		expect(gt.ngettext('%n file', '%n files', 1)).toBe('1 Datei')
+		expect(gt.ngettext('%n file', '%n files', 2)).toBe('2 Dateien')
+	})
+
+	it('uses the current language by default', async () => {
+		setLanguage('de')
+		const gt = await loadGettext({ de: async () => ({ default: de }) })
+		expect(gt.gettext('Save')).toBe('Speichern')
+	})
+
+	it('falls back to the original strings without matching language', async () => {
+		const loader = vi.fn(async () => ({ default: de }))
+		const gt = await loadGettext({ de: loader }, 'en')
+
+		expect(loader).not.toHaveBeenCalled()
+		expect(gt.gettext('Save')).toBe('Save')
+		expect(gt.ngettext('%n file', '%n files', 2)).toBe('2 files')
+	})
+
+	it('falls back to the original strings if loading fails', async () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+		const gt = await loadGettext({ de: () => Promise.reject(new Error('offline')) }, 'de')
+
+		expect(gt.gettext('Save')).toBe('Save')
+		expect(warn).toHaveBeenCalledOnce()
+	})
+
+	it('does not share the loaded translations between instances', async () => {
+		const loaders = { de: async () => ({ default: de }) }
+		const gt = await loadGettext(loaders, 'de')
+		gt.addTranslations(po.parse(`msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\\n"
+
+msgid "Save"
+msgstr "Sichern"
+`))
+
+		expect(gt.gettext('Save')).toBe('Sichern')
+		expect((await loadGettext(loaders, 'de')).gettext('Save')).toBe('Speichern')
 	})
 })

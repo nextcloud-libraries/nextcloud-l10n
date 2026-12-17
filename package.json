@@ -29,6 +29,9 @@
     }
   },
   "types": "dist/index.d.ts",
+  "bin": {
+    "nextcloud-l10n": "dist/cli/index.js"
+  },
   "files": [
     "AUTHORS.md",
     "dist"
@@ -56,7 +59,8 @@
     "@nextcloud/typings": "^1.10.0",
     "@types/escape-html": "^1.0.4",
     "dompurify": "^3.5.1",
-    "escape-html": "^1.0.3"
+    "escape-html": "^1.0.3",
+    "gettext-parser": "^10.0.0"
   },
   "devDependencies": {
     "@nextcloud/browserslist-config": "^3.1.2",
@@ -66,7 +70,6 @@
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.16.0",
-    "gettext-parser": "^10.0.0",
     "jsdom": "^31.0.1",
     "msw": "^3.0.10",
     "rimraf": "^6.1.5",

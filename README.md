@@ -143,6 +143,35 @@ gt.ngettext('%n Mississippi', '%n Mississippi', 3)
 n('%n Mississippi', '%n Mississippi', 3)
 ```
 
+#### Only load the current language (e.g. for libraries)
+
+Embedding all translations makes every consumer ship all languages, while only one is ever used.
+Instead the `nextcloud-l10n` command can compile the gettext files into one module per language,
+and `loadGettext` loads only the translations for the current user's language:
+
+```sh
+# Compiles l10n/<language>.po(t) into src/l10n/<language>.mjs and src/l10n/index.mjs
+npx nextcloud-l10n bundle l10n --output src/l10n
+```
+
+```js
+import { loadGettext } from '@nextcloud/l10n/gettext'
+import { loaders } from './l10n/index.mjs'
+
+const gt = await loadGettext(loaders)
+
+export const t = gt.gettext.bind(gt)
+export const n = gt.ngettext.bind(gt)
+```
+
+The generated loaders are plain dynamic imports (`() => import('./de.mjs')`),
+so any bundler (Vite, Rollup, webpack, esbuild, …) splits every language into its own chunk
+and only the chunk of the current language is fetched.
+Languages without any translated string are skipped, as are fuzzy entries and entries with a message context (`msgctxt`).
+If there is no translation for the language, or loading fails, the original strings are used.
+
+Note that this relies on top-level `await`, so it requires an ES module build.
+
 ## Development
 ### 📤 Releasing a new version
 
