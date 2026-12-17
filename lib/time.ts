@@ -69,30 +69,29 @@ function getDateTimeFormatter(languages: string[], format: Intl.DateTimeFormatOp
 /**
  * Format a given time as "relative time" also called "humanizing".
  *
- * @param timestamp Timestamp or Date object
- * @param opts Options for the formatting
+ * @param timestamp - Timestamp or Date object
+ * @param options - Options for the formatting
  */
 export function formatRelativeTime(
 	timestamp: Date | number = Date.now(),
-	opts: FormatDateOptions = {},
+	options: FormatDateOptions = {},
 ): string {
-	const options: Required<FormatDateOptions> = {
-		ignoreSeconds: false,
-		language: getLanguage(),
-		relativeTime: 'long' as const,
-		...opts,
-	}
+	const {
+		ignoreSeconds = false,
+		language = getLanguage(),
+		relativeTime = 'long' as const,
+	} = options
 
 	/** ECMA Date object of the timestamp */
 	const date = new Date(timestamp)
 
-	const languages = [options.language, getLanguage()]
-	const formatter = getRelativeTimeFormatter(languages, options.relativeTime)
+	const languages = [language, getLanguage()]
+	const formatter = getRelativeTimeFormatter(languages, relativeTime)
 	const diff = date.getTime() - Date.now()
 	const seconds = diff / 1000
 
 	if (Math.abs(seconds) < 59.5) {
-		return options.ignoreSeconds
+		return ignoreSeconds
 			|| formatter.format(Math.round(seconds), 'second')
 	}
 
@@ -116,8 +115,8 @@ export function formatRelativeTime(
 	// For everything above we show year + month like "August 2025" or month + day if same year like "May 12"
 	// This is based on a Nextcloud design decision: https://github.com/nextcloud/server/issues/29807#issuecomment-2431895872
 	const format: Intl.DateTimeFormatOptions = date.getFullYear() === new Date().getFullYear()
-		? { month: options.relativeTime, day: 'numeric' }
-		: { year: options.relativeTime === 'narrow' ? '2-digit' : 'numeric', month: options.relativeTime }
+		? { month: relativeTime, day: 'numeric' }
+		: { year: relativeTime === 'narrow' ? '2-digit' : 'numeric', month: relativeTime }
 
 	return getDateTimeFormatter(languages, format).format(date)
 }

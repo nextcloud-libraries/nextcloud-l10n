@@ -59,9 +59,18 @@ describe('time - formatRelativeTime', () => {
 		expect(formatRelativeTime(new Date('2024-12-31T23:58:00Z'))).toBe('vor 2 Minuten')
 	})
 
-	it('can override the lange as parameter', () => {
+	it('can override the language as parameter', () => {
 		setLanguage('de')
 		expect(formatRelativeTime(new Date('2024-12-31T23:58:00Z'), { language: 'en' })).toBe('2 minutes ago')
+	})
+
+	/**
+	 * Regression test, passing Typescript valid `{language: undefined}` was causing a `[undefined, 'en']` language array to be passed to the formatter,
+	 * This causes an exception as `string[]` is expected - not `(string|undefined)[]`.
+	 */
+	it('has proper fallback language if option value is undefined', () => {
+		setLanguage('de')
+		expect(formatRelativeTime(new Date('2024-12-31T23:58:00Z'), { language: undefined })).toBe('vor 2 Minuten')
 	})
 
 	it('reuses the formatters', () => {
