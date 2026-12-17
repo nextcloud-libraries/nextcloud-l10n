@@ -73,70 +73,96 @@ export function translate<T extends string>(
 	optionsOrNumber?: number | TranslationOptions,
 	options?: TranslationOptions,
 ): string {
-	const vars = typeof placeholdersOrNumber === 'object' ? placeholdersOrNumber : undefined
+	const vars = typeof placeholdersOrNumber === 'object' && placeholdersOrNumber !== null ? placeholdersOrNumber : undefined
 	const number = typeof optionsOrNumber === 'number' ? optionsOrNumber : (typeof placeholdersOrNumber === 'number' ? placeholdersOrNumber : undefined)
+	const allOptions = typeof options === 'object'
+		? options
+		: (
+				typeof optionsOrNumber === 'object'
+					? optionsOrNumber
+					: undefined
+			)
 
+	const bundle = options?.bundle ?? getAppTranslations(app)
+	const translation = getTranslation(bundle, text)
+	return formatTranslation(
+		(Array.isArray(translation) ? translation[0] : translation) || text,
+		vars,
+		number,
+		allOptions,
+	)
+}
+
+/**
+ * Get the translation of a message from a translation bundle.
+ *
+ * @param bundle - The translation bundle
+ * @param message - The message (id) to get the translation of
+ */
+function getTranslation(bundle: AppTranslations, message: string): string | string[] | undefined {
+	// Only use own properties, otherwise messages like "constructor" would resolve to members of the object prototype
+	return Object.hasOwn(bundle.translations, message)
+		? bundle.translations[message]
+		: undefined
+}
+
+/**
+ * Format a translated text - replace the placeholders and sanitize the result.
+ *
+ * @param text - The already translated text
+ * @param vars - Map of placeholder key to value
+ * @param number - The number to replace `%n` with
+ * @param options - The translation options
+ */
+function formatTranslation(
+	text: string,
+	vars?: Record<string, TranslationVariable>,
+	number?: number,
+	options?: TranslationOptions | null,
+): string {
 	const allOptions = {
 		// defaults
 		escape: true,
 		sanitize: true,
 		// overwrite with user config
-		...(
-			typeof options === 'object'
-				? options
-				: (
-						typeof optionsOrNumber === 'object'
-							? optionsOrNumber
-							: {}
-					)
-		),
+		...options,
 	}
 
 	const identity = <T>(value: T): T => value
 	const optSanitize = (allOptions.sanitize ? DOMPurify.sanitize : identity) || identity
 	const optEscape = allOptions.escape ? escapeHTML : identity
 
+	if (vars === undefined && number === undefined) {
+		return optSanitize(text)
+	}
+
 	const isValidReplacement = (value: unknown) => typeof value === 'string' || typeof value === 'number'
 
-	// TODO: cache this function to avoid inline recreation
-	// of the same function over and over again in case
-	// translate() is used in a loop
-	const _build = (text: string, vars?: TranslationVariables<T>, number?: number) => {
-		return text.replace(/%n/g, '' + number).replace(/{([^{}]*)}/g, (match, key: ExtractedVariables<T>) => {
-			if (vars === undefined || !(key in vars)) {
-				return optEscape(match)
-			}
+	// Only replace the number placeholder if there is a number
+	const textWithNumber = number === undefined
+		? text
+		: text.replace(/%n/g, '' + number)
 
-			const replacement = vars[key]
-			if (isValidReplacement(replacement)) {
-				return optEscape(`${replacement}`)
-			} else if (typeof replacement === 'object' && isValidReplacement(replacement.value)) {
-				// Replacement is an object so indiviual escape handling
-				const escape = replacement.escape !== false ? escapeHTML : identity
-				return escape(`${replacement.value}`)
-			} else {
-				/* This should not happen,
-				 * but the variables are used defined so not allowed types could still be given,
-				 * in this case ignore the replacement and use the placeholder
-				 */
-				return optEscape(match)
-			}
-		})
-	}
+	return optSanitize(textWithNumber.replace(/{([^{}]*)}/g, (match, key: string) => {
+		if (vars === undefined || !(key in vars)) {
+			return optEscape(match)
+		}
 
-	const bundle = options?.bundle ?? getAppTranslations(app)
-	let translation = bundle.translations[text] || text
-	translation = Array.isArray(translation) ? translation[0] : translation
-
-	if (typeof vars === 'object' || number !== undefined) {
-		return optSanitize(_build(
-			translation,
-			vars,
-			number,
-		))
-	} else {
-		return optSanitize(translation)
-	}
+		const replacement = vars[key]
+		if (isValidReplacement(replacement)) {
+			return optEscape(`${replacement}`)
+		} else if (typeof replacement === 'object' && isValidReplacement(replacement.value)) {
+			// Replacement is an object so indiviual escape handling
+			const escape = replacement.escape !== false ? escapeHTML : identity
+			return escape(`${replacement.value}`)
+		} else {
+			/* This should not happen,
+			 * but the variables are used defined so not allowed types could still be given,
+			 * in this case ignore the replacement and use the placeholder
+			 */
+			return optEscape(match)
+		}
+	}))
 }
 
 /**
@@ -163,7 +189,7 @@ export function translatePlural<T extends string, K extends string>(
 ): string {
 	const identifier = '_' + textSingular + '_::_' + textPlural + '_'
 	const bundle = options?.bundle ?? getAppTranslations(app)
-	const value = bundle.translations[identifier]
+	const value = getTranslation(bundle, identifier)
 
 	if (typeof value !== 'undefined') {
 		const translation = value
@@ -174,7 +200,8 @@ export function translatePlural<T extends string, K extends string>(
 			const plural = bundle.pluralFunction(number)
 			const form = translation[plural]
 			if (form) {
-				return translate(app, form, vars, number, options)
+				// The form is already translated, so it must not be looked up again
+				return formatTranslation(form, vars, number, options)
 			}
 		}
 	}
