@@ -115,7 +115,7 @@ class GettextBuilder {
 	private translations = {} as Record<string, GettextTranslationBundle>
 
 	setLanguage(language: string): this {
-		this.language = language
+		this.language = language.replaceAll(/-/g, '_')
 		return this
 	}
 
@@ -134,7 +134,7 @@ class GettextBuilder {
 	 * This only works within a Nextcloud page context.
 	 */
 	detectLanguage(): this {
-		return this.setLanguage(getLanguage().replace('-', '_'))
+		return this.setLanguage(getLanguage())
 	}
 
 	/**
