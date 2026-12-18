@@ -118,25 +118,16 @@ function formatTranslation(
 	text: string,
 	vars?: Record<string, TranslationVariable>,
 	number?: number,
-	options?: TranslationOptions | null,
+	options?: TranslationOptions,
 ): string {
-	const allOptions = {
-		// defaults
-		escape: true,
-		sanitize: true,
-		// overwrite with user config
-		...options,
-	}
+	const { escape = true, sanitize = true } = options ?? {}
 
-	const identity = <T>(value: T): T => value
-	const optSanitize = (allOptions.sanitize ? DOMPurify.sanitize : identity) || identity
-	const optEscape = allOptions.escape ? escapeHTML : identity
+	const optSanitize = sanitize ? _sanitizeDom : _identity
+	const optEscape = escape ? escapeHTML : _identity
 
 	if (vars === undefined && number === undefined) {
 		return optSanitize(text)
 	}
-
-	const isValidReplacement = (value: unknown) => typeof value === 'string' || typeof value === 'number'
 
 	// Only replace the number placeholder if there is a number
 	const textWithNumber = number === undefined
@@ -149,12 +140,13 @@ function formatTranslation(
 		}
 
 		const replacement = vars[key]
-		if (isValidReplacement(replacement)) {
-			return optEscape(`${replacement}`)
-		} else if (typeof replacement === 'object' && isValidReplacement(replacement.value)) {
+		if (_isValidReplacement(replacement)) {
+			return optEscape(String(replacement))
+		} else if (typeof replacement === 'object' && _isValidReplacement(replacement.value)) {
 			// Replacement is an object so indiviual escape handling
-			const escape = replacement.escape !== false ? escapeHTML : identity
-			return escape(`${replacement.value}`)
+			return replacement.escape !== false
+				? escapeHTML(String(replacement.value))
+				: String(replacement.value)
 		} else {
 			/* This should not happen,
 			 * but the variables are used defined so not allowed types could still be given,
@@ -163,6 +155,37 @@ function formatTranslation(
 			return optEscape(match)
 		}
 	}))
+}
+
+/**
+ * The identity function
+ *
+ * @param value - The value
+ * @return The value
+ */
+function _identity<T>(value: T): T {
+	return value
+}
+
+/**
+ * Sanitize a string by removing unsafe HTML characters when used in a DOM context.
+ *
+ * @param value - The string to sanitize
+ * @return The sanitized string
+ */
+function _sanitizeDom(value: string): string {
+	return value.includes('<') && DOMPurify.sanitize
+		? DOMPurify.sanitize(value)
+		: value
+}
+
+/**
+ * Check if a value is a valid replacement for a placeholder.
+ *
+ * @param value - The value to check
+ */
+function _isValidReplacement(value: unknown): value is string | number {
+	return typeof value === 'string' || typeof value === 'number'
 }
 
 /**
