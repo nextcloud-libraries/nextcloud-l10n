@@ -93,7 +93,7 @@ class GettextWrapper {
 	 * @param placeholders map of placeholder key to value
 	 */
 	gettext(original: string, placeholders: Record<string, TranslationVariable> = {}): string {
-		return translate('', original, placeholders, undefined, { bundle: this.bundle })
+		return translate('', original, placeholders, { bundle: this.bundle })
 	}
 
 	/**
@@ -117,16 +117,6 @@ class GettextBuilder {
 	setLanguage(language: string): this {
 		this.language = language.replaceAll(/-/g, '_')
 		return this
-	}
-
-	/**
-	 * Try to detect locale from context with `en` as fallback value
-	 * This only works within a Nextcloud page context.
-	 *
-	 * @deprecated use `detectLanguage` instead.
-	 */
-	detectLocale(): this {
-		return this.detectLanguage()
 	}
 
 	/**

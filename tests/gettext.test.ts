@@ -253,7 +253,7 @@ msgstr "incorrect"
 		const gt = getGettextBuilder()
 			.addTranslation('sv', po.parse(pot))
 			.addTranslation('en', po.parse(potEn))
-			.detectLocale()
+			.detectLanguage()
 			.build()
 
 		const translation = gt.gettext('abc')

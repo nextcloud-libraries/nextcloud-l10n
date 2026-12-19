@@ -6,6 +6,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## 4.0.0 - UNRELEASED
+### Breaking
+- The common JS entry point is removed. This package is now pure ESM.
+- `GettextBuilder.getLocale` was deprecated and is now removed. Instead use `GettextBuilder.getLanguage`
+- The `callback` parameter of `loadTranslations` was deprecated and is now removed. Instead use the returned promise.
+- Passing number and placeholders for the `translate` (`t`) method was deprecated and is now removed.
+  Either pass a number (`t('app', 'Count: %n', 5, options)`) or placeholders (`t('app', 'Count: {number}', { number: 5 }, options)`).
+
 ## 3.5.0 - 2026-12-15
 ### ℹ️ Notes
 * The package is now marked as side effect free (`"sideEffects": false`), so bundlers can tree-shake unused parts.
