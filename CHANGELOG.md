@@ -6,13 +6,42 @@
 
 All notable changes to this project will be documented in this file.
 
-## 4.0.0 - UNRELEASED
-### Breaking
-- The common JS entry point is removed. This package is now pure ESM.
-- `GettextBuilder.getLocale` was deprecated and is now removed. Instead use `GettextBuilder.getLanguage`
-- The `callback` parameter of `loadTranslations` was deprecated and is now removed. Instead use the returned promise.
-- Passing number and placeholders for the `translate` (`t`) method was deprecated and is now removed.
+## 4.0.0 - 2026-12-18
+### 💥 Breaking changes
+* The CommonJS entry point was removed, this package is now pure ESM.
+  The build output is now plain `dist/*.js` with `dist/*.d.ts` declarations instead of `.mjs`, `.cjs` and `.d.mts` files.
+* `GettextBuilder.detectLocale` was deprecated and is now removed. Instead use `GettextBuilder.detectLanguage`.
+* The `callback` parameter of `loadTranslations` was deprecated and is now removed. Instead use the returned promise.
+* Passing number and placeholders for the `translate` (`t`) method was deprecated and is now removed.
   Either pass a number (`t('app', 'Count: %n', 5, options)`) or placeholders (`t('app', 'Count: {number}', { number: 5 }, options)`).
+
+### ℹ️ Notes
+* Libraries can now ship one translation module per language and only load the current language,
+  instead of bundling the translations of all languages.
+  Use the new `nextcloud-l10n bundle <input-dir> --output <dir>` CLI to compile the `.po` files
+  and `loadGettext` from `@nextcloud/l10n/gettext` to load them at runtime.
+* `gettext-parser` is now an optional peer dependency, it is only needed for the `nextcloud-l10n` CLI.
+
+### 🚀 Enhancements
+* feat: add `nextcloud-l10n bundle` CLI and `loadGettext` to only load the current language [\#1211](https://github.com/nextcloud-libraries/nextcloud-l10n/pull/1211) \([susnux](https://github.com/susnux)\)
+* perf: reuse the `Intl` formatters [\#1210](https://github.com/nextcloud-libraries/nextcloud-l10n/pull/1210) \([susnux](https://github.com/susnux)\)
+* perf(translate): only use DOMPurify if needed [\#1221](https://github.com/nextcloud-libraries/nextcloud-l10n/pull/1221) \([susnux](https://github.com/susnux)\)
+
+### 🐛 Fixed bugs
+* fix(gettext): allow per-placeholder escape in the types [\#1204](https://github.com/nextcloud-libraries/nextcloud-l10n/pull/1204) \([adembilge](https://github.com/adembilge)\)
+* fix(translation): support POSIX notation and modifiers of languages in `getPlural` [\#1205](https://github.com/nextcloud-libraries/nextcloud-l10n/pull/1205) \([susnux](https://github.com/susnux)\)
+* fix(translation): align plural rules with the plural forms of the translations [\#1206](https://github.com/nextcloud-libraries/nextcloud-l10n/pull/1206) \([susnux](https://github.com/susnux)\)
+* fix(translation): make `loadTranslations` work for languages with region [\#1207](https://github.com/nextcloud-libraries/nextcloud-l10n/pull/1207) \([susnux](https://github.com/susnux)\)
+* fix(translation): handle edge cases of messages and placeholders [\#1208](https://github.com/nextcloud-libraries/nextcloud-l10n/pull/1208) \([susnux](https://github.com/susnux)\)
+* fix(locale): let `isRTL` handle languages with region [\#1209](https://github.com/nextcloud-libraries/nextcloud-l10n/pull/1209) \([susnux](https://github.com/susnux)\)
+* fix(formatRelativeTime): properly handle `undefined` language [\#1217](https://github.com/nextcloud-libraries/nextcloud-l10n/pull/1217) \([susnux](https://github.com/susnux)\)
+* fix(isRTL): properly handle `Arab` script suffix [\#1218](https://github.com/nextcloud-libraries/nextcloud-l10n/pull/1218) \([susnux](https://github.com/susnux)\)
+* fix(gettext): harden `setLanguage` when passing BCP47 [\#1219](https://github.com/nextcloud-libraries/nextcloud-l10n/pull/1219) \([susnux](https://github.com/susnux)\)
+
+### Other changes
+* Updated dependencies
+* perf!: use vanilla Typescript for building [\#1202](https://github.com/nextcloud-libraries/nextcloud-l10n/pull/1202) \([susnux](https://github.com/susnux)\)
+* chore!: drop deprecated function signatures [\#1216](https://github.com/nextcloud-libraries/nextcloud-l10n/pull/1216) \([susnux](https://github.com/susnux)\)
 
 ## 3.5.0 - 2026-12-15
 ### ℹ️ Notes
